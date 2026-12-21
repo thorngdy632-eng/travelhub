@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{ app()->getLocale() }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TravelHub Cambodia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kantumruy Pro', sans-serif; background: #f2f8f7; }
+        .navbar { background: #0b4f8a; border-bottom: 4px solid #17936b; }
+        .navbar .nav-link { color: rgba(255, 255, 255, .85); }
+        .navbar .nav-link:hover, .navbar .nav-link.active { color: #fff; }
+        .navbar .nav-link.active { font-weight: 600; }
+        .navbar .language-switcher summary { color: rgba(255, 255, 255, .85); }
+        .navbar .language-switcher summary:hover { color: #fff; }
+        .language-switcher summary::-webkit-details-marker { display: none; }
+        .btn-primary { --bs-btn-bg: #0b4f8a; --bs-btn-border-color: #0b4f8a; }
+        .btn-outline-primary { --bs-btn-color: #0b4f8a; --bs-btn-border-color: #0b4f8a; --bs-btn-hover-bg: #0b4f8a; --bs-btn-hover-border-color: #0b4f8a; }
+        .board { background: #fff; border-top: 4px solid #17936b; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ route('dashboard') }}"><i class="bi bi-fuel-pump-fill me-2" aria-hidden="true"></i>TravelHub Cambodia</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#travelhubNav" aria-controls="travelhubNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="travelhubNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>{{ __('Dashboard') }}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('fuel.*') ? 'active' : '' }}" href="{{ route('fuel.index') }}"><i class="bi bi-fuel-pump me-1" aria-hidden="true"></i>{{ __('Fuel Prices') }}</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                <li class="nav-item">
+                    @include('partials.language')
+                </li>
+                <li class="nav-item ms-lg-2">
+                    <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}"><i class="bi bi-person-circle me-1" aria-hidden="true"></i>{{ auth()->user()->name }}</a>
+                </li>
+                <li class="nav-item ms-lg-2">
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>{{ __('Log Out') }}</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<main class="container pb-5">
+    @if (session('status') && ! in_array(session('status'), ['profile-updated', 'password-updated', 'verification-link-sent']))
+        <div class="alert alert-success">{{ __(session('status')) }}</div>
+    @endif
+    @yield('content')
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@stack('scripts')
+</body>
+</html>

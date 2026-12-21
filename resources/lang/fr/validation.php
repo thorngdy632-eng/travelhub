@@ -1,0 +1,4 @@
+<?php
+return json_decode(<<<'JSON'
+{"required": "Le champ :attribute est obligatoire.", "email": ":attribute doit être une adresse e-mail valide.", "confirmed": "La confirmation de :attribute ne correspond pas.", "unique": ":attribute est déjà utilisé.", "exists": ":attribute sélectionné est invalide.", "integer": ":attribute doit être un entier.", "date_format": "Le format de :attribute est invalide.", "before_or_equal": ":attribute ne doit pas dépasser :date.", "current_password": "Le mot de passe est incorrect.", "min": {"numeric": ":attribute: au moins :min", "string": ":attribute: au moins :min"}, "max": {"numeric": ":attribute: au plus :max", "string": ":attribute: au plus :max"}, "attributes": {"name": "nom", "email": "e-mail", "password": "mot de passe", "province_id": "province", "fuel_type": "type de carburant", "price": "prix", "price_date": "date"}}
+JSON, true);

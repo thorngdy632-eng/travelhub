@@ -1,0 +1,4 @@
+<?php
+return json_decode(<<<'JSON'
+{"required": "សូមបំពេញ :attribute។", "email": ":attribute ត្រូវតែជាអ៊ីមែលត្រឹមត្រូវ។", "confirmed": "ការបញ្ជាក់ :attribute មិនត្រូវគ្នា។", "unique": ":attribute មានរួចហើយ។", "exists": ":attribute មិនត្រឹមត្រូវ។", "integer": ":attribute ត្រូវតែជាចំនួនគត់។", "date_format": ":attribute មិនត្រូវតាមទម្រង់។", "before_or_equal": ":attribute មិនអាចលើសពី :date។", "current_password": "ពាក្យសម្ងាត់មិនត្រឹមត្រូវ។", "min": {"numeric": ":attribute: យ៉ាងតិច :min", "string": ":attribute: យ៉ាងតិច :min"}, "max": {"numeric": ":attribute: យ៉ាងច្រើន :max", "string": ":attribute: យ៉ាងច្រើន :max"}, "attributes": {"name": "ឈ្មោះ", "email": "អ៊ីមែល", "password": "ពាក្យសម្ងាត់", "province_id": "ខេត្ត", "fuel_type": "ប្រភេទប្រេង", "price": "តម្លៃ", "price_date": "កាលបរិច្ឆេទ"}}
+JSON, true);
