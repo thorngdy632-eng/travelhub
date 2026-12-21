@@ -1,3 +1,46 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Khmer (locale km) only: Khmer vowels and subscript consonants are combining
+ * marks, so any letter-spacing splits them apart and tight line heights clip
+ * marks above and below the base consonant. Leave en/zh/fr untouched.
+ */
+:lang(km),
+:lang(km) body,
+:lang(km) button,
+:lang(km) a,
+:lang(km) label,
+:lang(km) th,
+:lang(km) td,
+:lang(km) input,
+:lang(km) select,
+:lang(km) textarea {
+    font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
+}
+
+:lang(km),
+:lang(km) *,
+:lang(km) *::before,
+:lang(km) *::after {
+    letter-spacing: normal !important;
+}
+
+:lang(km) button,
+:lang(km) [role='button'],
+:lang(km) input[type='submit'],
+:lang(km) input[type='button'],
+:lang(km) input[type='reset'],
+:lang(km) .btn {
+    line-height: 1.7;
+}
+
+/* Breeze's text-xs buttons are 12px; Khmer needs about 14px and taller lines. */
+:lang(km) button.text-xs,
+:lang(km) a.text-xs,
+:lang(km) input.text-xs,
+:lang(km) .btn-sm {
+    font-size: 0.875rem;
+    line-height: 1.7;
+}
