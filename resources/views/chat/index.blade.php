@@ -2,28 +2,31 @@
 @section('content')
 <div class="row g-3">
     <aside class="col-md-4 {{ $peer ? 'd-none d-md-block' : '' }}">
-        <form action="{{ route('chat.index') }}"><input name="q" value="{{ request('q') }}" class="form-control mb-2" placeholder="Search users"></form>
+        <form action="{{ route('chat.index') }}">
+            <input name="q" value="{{ request('q') }}" class="form-control mb-2" placeholder="{{ __('Search users') }}" aria-label="{{ __('Search users') }}">
+        </form>
         <div class="list-group">
             @forelse ($contacts as $c)
                 <a href="{{ route('chat.show', $c) }}" class="list-group-item list-group-item-action {{ $peer?->is($c) ? 'border-success border-2' : '' }}">
-                    <strong>{{ $c->name }}</strong> <small data-status="{{ $c->id }}" class="text-muted">Offline</small>
+                    <strong>{{ $c->name }}</strong>
+                    <small data-status="{{ $c->id }}" class="text-muted">{{ __('Offline') }}</small>
                     <span data-badge="{{ $c->id }}" class="badge bg-success float-end">{{ $unread[$c->id] ?? '' }}</span>
                     <div class="small text-muted text-truncate">{{ $previews[$last[$c->id] ?? 0] ?? '' }}</div>
                 </a>
             @empty
-                <div class="list-group-item">Search for a name to start a chat.</div>
+                <div class="list-group-item">{{ __('Search for a name to start a chat.') }}</div>
             @endforelse
         </div>
     </aside>
     @if ($peer)
     <section class="col-md-8">
-        <a href="{{ route('chat.index') }}" class="d-md-none">Back to chats</a>
-        <h1 class="h5">{{ $peer->name }} <small data-status="{{ $peer->id }}" class="text-muted">Offline</small></h1>
+        <a href="{{ route('chat.index') }}" class="d-md-none">{{ __('Back to chats') }}</a>
+        <h1 class="h5">{{ $peer->name }} <small data-status="{{ $peer->id }}" class="text-muted">{{ __('Offline') }}</small></h1>
         <div id="box" class="bg-white border p-3 overflow-auto" style="height:60vh"></div>
         <div id="typing" class="small text-muted" style="height:1.5rem"></div>
         <form id="send" class="input-group">
-            <input id="text" class="form-control" maxlength="2000" autocomplete="off" placeholder="Message" required>
-            <button class="btn btn-success">Send</button>
+            <input id="text" class="form-control" maxlength="2000" autocomplete="off" placeholder="{{ __('Message') }}" aria-label="{{ __('Message') }}" required>
+            <button class="btn btn-success">{{ __('Send') }}</button>
         </form>
     </section>
     @endif
@@ -31,24 +34,32 @@
 <script type="module">
 const me = {{ auth()->id() }}, peer = {{ $peer?->id ?? 'null' }};
 const token = document.querySelector('meta[name=csrf-token]').content;
+const text = {
+    online: @json(__('Online')),
+    offline: @json(__('Offline')),
+    read: @json(__('Read')),
+    sent: @json(__('Sent')),
+    typing: @json(__('Typing...')),
+    sendFailed: @json(__('Message not sent. Try again.')),
+};
 const post = (url, body) => fetch(url, { method: 'POST', body: JSON.stringify(body ?? {}),
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': token } });
 const box = document.getElementById('box');
 
 function add(m) { // textContent keeps messages from running as HTML
-    const mine = m.sender_id === me, row = document.createElement('div'), text = document.createElement('div'), meta = document.createElement('small');
+    const mine = m.sender_id === me, row = document.createElement('div'), body = document.createElement('div'), meta = document.createElement('small');
     row.className = 'mb-2 ' + (mine ? 'text-end' : '');
-    text.className = 'd-inline-block rounded p-2 text-break ' + (mine ? 'bg-primary text-white' : 'bg-light border');
-    text.textContent = m.message;
+    body.className = 'd-inline-block rounded p-2 text-break ' + (mine ? 'bg-primary text-white' : 'bg-light border');
+    body.textContent = m.message;
     meta.className = 'd-block text-muted';
     meta.textContent = new Date(m.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
     if (mine) {
         const tick = document.createElement('span');
         tick.dataset.tick = '';
-        tick.textContent = m.is_read ? ' Read' : ' Sent';
+        tick.textContent = ' ' + (m.is_read ? text.read : text.sent);
         meta.append(tick);
     }
-    row.append(text, meta);
+    row.append(body, meta);
     box.append(row);
     box.scrollTop = box.scrollHeight;
 }
@@ -57,7 +68,7 @@ function add(m) { // textContent keeps messages from running as HTML
 const online = new Set();
 const paint = () => document.querySelectorAll('[data-status]').forEach(el => {
     const on = online.has(+el.dataset.status);
-    el.textContent = on ? 'Online' : 'Offline';
+    el.textContent = on ? text.online : text.offline;
     el.className = on ? 'text-success' : 'text-muted';
 });
 Echo.join('online')
@@ -73,7 +84,7 @@ Echo.private(`user.${me}`)
         else location.reload();
     })
     .listen('MessageRead', e => {
-        if (e.readerId === peer) document.querySelectorAll('[data-tick]').forEach(t => t.textContent = ' Read');
+        if (e.readerId === peer) document.querySelectorAll('[data-tick]').forEach(t => t.textContent = ' ' + text.read);
     });
 
 if (peer) {
@@ -81,7 +92,7 @@ if (peer) {
     const room = Echo.private(`conversation.${Math.min(me, peer)}.${Math.max(me, peer)}`)
         .listenForWhisper('typing', () => {
             const el = document.getElementById('typing');
-            el.textContent = 'Typing…';
+            el.textContent = text.typing;
             clearTimeout(timer);
             timer = setTimeout(() => el.textContent = '', 1500);
         });
@@ -94,7 +105,7 @@ if (peer) {
         input.value = '';
         const res = await post(`/chat/${peer}`, { message });
         if (res.ok) add(await res.json());
-        else { input.value = message; alert('Message not sent. Try again.'); }
+        else { input.value = message; alert(text.sendFailed); }
     });
 }
 </script>

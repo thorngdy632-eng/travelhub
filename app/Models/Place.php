@@ -10,6 +10,11 @@ class Place extends Model
 
     protected $fillable = ['type', 'name', 'province', 'description', 'phone', 'price_usd'];
 
+    public static function typeLabel(string $type): string
+    {
+        return __(self::TYPES[$type] ?? $type);
+    }
+
     public function fans(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'favorites');

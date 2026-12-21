@@ -11,6 +11,6 @@ class Province extends Model
 
     public function fuelPrices(): HasMany
     {
-        return $this->hasMany(FuelPrice::class);
+        return $this->hasMany(FuelPrice::class, 'province', 'name');
     }
 }

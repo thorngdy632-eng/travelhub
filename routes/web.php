@@ -22,3 +22,4 @@ require __DIR__.'/travelhub.php';
 require __DIR__.'/language.php';
 
 require __DIR__.'/features.php';
+require __DIR__.'/places.php';

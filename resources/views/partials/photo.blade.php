@@ -1,10 +1,15 @@
-<form method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data" style="max-width:80rem;margin:0 auto 1.5rem;padding:1.5rem;background:#fff">
+<form method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data">
     @csrf
-    @if (auth()->user()->avatar)
-        <img src="{{ asset('storage/'.auth()->user()->avatar) }}" alt="Profile photo" style="width:80px;height:80px;border-radius:50%;object-fit:cover">
-    @endif
-    <input type="file" name="photo" accept="image/*" required>
-    <button style="background:#0b4f8a;color:#fff;padding:6px 14px">Upload photo</button>
-    @error('photo') <div style="color:#b00">{{ $message }}</div> @enderror
-    <p><a href="{{ route('2fa.show') }}">Two-factor authentication settings</a></p>
+    <h2 class="h5"><i class="bi bi-camera me-1" aria-hidden="true"></i>{{ __('Profile photo') }}</h2>
+    <div class="mt-3">
+        @if (auth()->user()->avatar)
+            <img src="{{ asset('storage/'.auth()->user()->avatar) }}" alt="{{ __('Profile photo') }}" class="rounded-circle d-block mb-2" style="width:80px;height:80px;object-fit:cover">
+        @endif
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <input type="file" name="photo" accept="image/*" class="form-control" style="max-width:18rem" aria-label="{{ __('Profile photo') }}" required>
+            <button class="btn btn-primary"><i class="bi bi-upload me-1" aria-hidden="true"></i>{{ __('Upload photo') }}</button>
+        </div>
+        @error('photo') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+    </div>
+    <p class="mt-3 mb-0"><a href="{{ route('2fa.show') }}"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>{{ __('Two-factor authentication settings') }}</a></p>
 </form>

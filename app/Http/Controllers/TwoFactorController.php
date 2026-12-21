@@ -45,6 +45,7 @@ class TwoFactorController extends Controller
     {
         $request->validate(['password' => ['required', 'current_password']]);
         $request->user()->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
+        $request->session()->forget('2fa_passed');
 
         return to_route('2fa.show');
     }
@@ -78,7 +79,7 @@ class TwoFactorController extends Controller
         $key = "otp:{$user->id}";
         $time = $google->verifyKeyNewer(decrypt($user->two_factor_secret), $code, Cache::get($key, 0));
         if ($time === false) {
-            throw ValidationException::withMessages(['code' => 'That code is not valid.']);
+            throw ValidationException::withMessages(['code' => __('That code is not valid.')]);
         }
         Cache::put($key, $time, 120);
     }

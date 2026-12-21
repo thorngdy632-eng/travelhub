@@ -18,6 +18,10 @@
                 </div>
             </div>
 
+            <div class="hidden sm:flex sm:items-center sm:ms-4">
+                @include('partials.links')
+            </div>
+
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 <div class="me-2">
@@ -72,6 +76,9 @@
         <div class="pt-2 pb-3 space-y-1">
             <div class="px-4 py-1">
                 @include('partials.language')
+            </div>
+            <div class="px-4 py-2">
+                @include('partials.links')
             </div>
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}

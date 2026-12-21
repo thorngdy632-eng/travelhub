@@ -25,6 +25,7 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
+        $request->session()->forget('2fa_passed');
 
         $request->session()->regenerate();
 

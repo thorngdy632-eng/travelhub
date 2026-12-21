@@ -5,6 +5,10 @@
 
 <div class="mx-auto" style="max-width: 48rem">
     <div class="board p-4 mb-4">
+        @include('partials.photo')
+    </div>
+
+    <div class="board p-4 mb-4">
         @include('profile.partials.update-profile-information-form')
     </div>
 

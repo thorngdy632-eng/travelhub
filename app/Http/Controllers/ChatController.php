@@ -17,8 +17,9 @@ class ChatController extends Controller
         abort_if($user?->id === $me, 404);
         if ($user) $this->markRead($me, $user->id);
 
-        $last = Message::selectRaw('IF(sender_id = ?, receiver_id, sender_id) AS peer_id, MAX(id) AS last_id', [$me])
+        $last = Message::query()
             ->where(fn ($q) => $q->where('sender_id', $me)->orWhere('receiver_id', $me))
+            ->selectRaw('CASE WHEN sender_id = ? THEN receiver_id ELSE sender_id END AS peer_id, MAX(id) AS last_id', [$me])
             ->groupBy('peer_id')->pluck('last_id', 'peer_id');
         $search = trim((string) $request->query('q'));
         $contacts = $search !== ''
@@ -49,6 +50,7 @@ class ChatController extends Controller
 
     public function read(Request $request, User $user)
     {
+        abort_if($user->is($request->user()), 404);
         $this->markRead($request->user()->id, $user->id);
 
         return response()->noContent();
