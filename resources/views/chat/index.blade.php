@@ -66,46 +66,60 @@ function add(m) { // textContent keeps messages from running as HTML
 @json($messages).forEach(m => add(m));
 
 const online = new Set();
+let room = null;
+let timer;
 const paint = () => document.querySelectorAll('[data-status]').forEach(el => {
     const on = online.has(+el.dataset.status);
     el.textContent = on ? text.online : text.offline;
     el.className = on ? 'text-success' : 'text-muted';
 });
-Echo.join('online')
-    .here(users => { users.forEach(u => online.add(u.id)); paint(); })
-    .joining(u => { online.add(u.id); paint(); })
-    .leaving(u => { online.delete(u.id); paint(); });
 
-Echo.private(`user.${me}`)
-    .listen('MessageSent', e => {
-        if (e.message.sender_id === peer) { add(e.message); post(`/chat/${peer}/read`); return; }
-        const badge = document.querySelector(`[data-badge="${e.message.sender_id}"]`);
-        if (badge) badge.textContent = +badge.textContent + 1;
-        else location.reload();
-    })
-    .listen('MessageRead', e => {
-        if (e.readerId === peer) document.querySelectorAll('[data-tick]').forEach(t => t.textContent = ' ' + text.read);
-    });
+if (window.Echo) {
+    window.Echo.join('online')
+        .here(users => { users.forEach(u => online.add(u.id)); paint(); })
+        .joining(u => { online.add(u.id); paint(); })
+        .leaving(u => { online.delete(u.id); paint(); });
+
+    window.Echo.private(`user.${me}`)
+        .listen('MessageSent', e => {
+            if (e.message.sender_id === peer) { add(e.message); post(`/chat/${peer}/read`); return; }
+            const badge = document.querySelector(`[data-badge="${e.message.sender_id}"]`);
+            if (badge) badge.textContent = +badge.textContent + 1;
+            else location.reload();
+        })
+        .listen('MessageRead', e => {
+            if (e.readerId === peer) document.querySelectorAll('[data-tick]').forEach(t => t.textContent = ' ' + text.read);
+        });
+
+    if (peer) {
+        room = window.Echo.private(`conversation.${Math.min(me, peer)}.${Math.max(me, peer)}`)
+            .listenForWhisper('typing', () => {
+                const el = document.getElementById('typing');
+                el.textContent = text.typing;
+                clearTimeout(timer);
+                timer = setTimeout(() => el.textContent = '', 1500);
+            });
+    }
+}
 
 if (peer) {
-    let timer;
-    const room = Echo.private(`conversation.${Math.min(me, peer)}.${Math.max(me, peer)}`)
-        .listenForWhisper('typing', () => {
-            const el = document.getElementById('typing');
-            el.textContent = text.typing;
-            clearTimeout(timer);
-            timer = setTimeout(() => el.textContent = '', 1500);
-        });
     const input = document.getElementById('text');
-    input.addEventListener('input', () => room.whisper('typing', {}));
+    input.addEventListener('input', () => {
+        if (room) room.whisper('typing', {});
+    });
     document.getElementById('send').addEventListener('submit', async e => {
         e.preventDefault();
         const message = input.value.trim();
         if (!message) return;
         input.value = '';
-        const res = await post(`/chat/${peer}`, { message });
-        if (res.ok) add(await res.json());
-        else { input.value = message; alert(text.sendFailed); }
+        try {
+            const res = await post(`/chat/${peer}`, { message });
+            if (!res.ok) throw new Error('send failed');
+            add(await res.json());
+        } catch (err) {
+            input.value = message;
+            alert(text.sendFailed);
+        }
     });
 }
 </script>

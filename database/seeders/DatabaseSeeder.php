@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Seeders;
 
 use App\Enums\FuelType;
@@ -13,17 +12,22 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Demo accounts for local use only
+        // Demo accounts for local/demo use. Override passwords with
+        // DEMO_ADMIN_PASSWORD / DEMO_TRAVELER_PASSWORD before seeding in production.
         if (! User::where('email', 'admin@gmail.com')->exists()) {
             User::factory()->create([
                 'name' => 'Admin',
                 'email' => 'admin@gmail.com',
-                'password' => Hash::make('admin@123'),
+                'password' => Hash::make(config('travel.demo_admin_password')),
                 'role' => 'admin',
             ]);
         }
         if (! User::where('email', 'traveler@travelhub.test')->exists()) {
-            User::factory()->create(['name' => 'Traveler', 'email' => 'traveler@travelhub.test', 'password' => Hash::make('password')]);
+            User::factory()->create([
+                'name' => 'Traveler',
+                'email' => 'traveler@travelhub.test',
+                'password' => Hash::make(config('travel.demo_traveler_password')),
+            ]);
         }
 
         $names = 'Banteay Meanchey:បន្ទាយមានជ័យ,Battambang:បាត់ដំបង,Kampong Cham:កំពង់ចាម,Kampong Chhnang:កំពង់ឆ្នាំង,Kampong Speu:កំពង់ស្ពឺ,Kampong Thom:កំពង់ធំ,Kampot:កំពត,Kandal:កណ្ដាល,Kep:កែប,Koh Kong:កោះកុង,Kratie:ក្រចេះ,Mondulkiri:មណ្ឌលគិរី,Oddar Meanchey:ឧត្តរមានជ័យ,Pailin:ប៉ៃលិន,Phnom Penh:ភ្នំពេញ,Preah Sihanouk:ព្រះសីហនុ,Preah Vihear:ព្រះវិហារ,Prey Veng:ព្រៃវែង,Pursat:ពោធិ៍សាត់,Ratanakiri:រតនគិរី,Siem Reap:សៀមរាប,Stung Treng:ស្ទឹងត្រែង,Svay Rieng:ស្វាយរៀង,Takeo:តាកែវ,Tbong Khmum:ត្បូងឃ្មុំ';
@@ -53,5 +57,7 @@ class DatabaseSeeder extends Seeder
         foreach (array_chunk($rows, 500) as $chunk) {
             FuelPrice::insertOrIgnore($chunk);
         }
+
+        $this->call(PlaceSeeder::class);
     }
 }

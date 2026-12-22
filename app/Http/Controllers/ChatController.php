@@ -43,7 +43,7 @@ class ChatController extends Controller
     {
         $message = Message::create(['sender_id' => $request->user()->id, 'receiver_id' => $user->id, 'message' => $request->validated('message')])->refresh();
         $user->notify(new NewMessage($message));
-        broadcast(new MessageSent($message));
+        $this->broadcastSafely(new MessageSent($message));
 
         return response()->json($message, 201);
     }
@@ -59,7 +59,21 @@ class ChatController extends Controller
     private function markRead(int $me, int $sender): void
     {
         if (Message::where(['sender_id' => $sender, 'receiver_id' => $me, 'is_read' => false])->update(['is_read' => true])) {
-            broadcast(new MessageRead($me, $sender));
+            $this->broadcastSafely(new MessageRead($me, $sender));
+        }
+    }
+
+    /**
+     * Real-time delivery is optional: if the Reverb daemon is temporarily
+     * unavailable the message/read receipt is already stored in the database,
+     * so a broadcast failure must not turn the request into a 500 error.
+     */
+    private function broadcastSafely(object $event): void
+    {
+        try {
+            broadcast($event);
+        } catch (\Throwable $e) {
+            report($e);
         }
     }
 }

@@ -1,0 +1,75 @@
+# TravelHub Cambodia - Nginx site configuration (VPS / Ubuntu)
+#
+# Adjust before enabling:
+#   - server_name                -> your domain
+#   - root                       -> path to the project's "public" folder
+#   - fastcgi_pass               -> your installed PHP-FPM socket (php8.2 / php8.3)
+#
+# Enable and test:
+#   sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/travelhub
+#   sudo nano /etc/nginx/sites-available/travelhub
+#   sudo ln -s /etc/nginx/sites-available/travelhub /etc/nginx/sites-enabled/travelhub
+#   sudo nginx -t && sudo systemctl reload nginx
+#
+# HTTPS (adds listen 443 ssl and the HTTP -> HTTPS redirect):
+#   sudo certbot --nginx -d travelhub.example.com
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name travelhub.example.com;
+
+    root /var/www/travelhub/public;
+    index index.php;
+
+    charset utf-8;
+    client_max_body_size 8m;
+
+    add_header X-Frame-Options "SAMEORIGIN";
+    add_header X-Content-Type-Options "nosniff";
+    add_header Referrer-Policy "strict-origin-when-cross-origin";
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    error_page 404 /index.php;
+
+    # Laravel front controller.
+    location ~ ^/index\.php(/|$) {
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_split_path_info ^(.+\.php)(/.*)$;
+        include fastcgi_params;
+
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+        # Lets Laravel detect HTTPS when TLS terminates at Nginx.
+        fastcgi_param HTTPS $https if_not_empty;
+
+        internal;
+    }
+
+    # Laravel Reverb WebSocket endpoint.
+    # Browsers connect to wss://travelhub.example.com/app/{key} and Nginx
+    # forwards the upgrade to the local Reverb daemon (Supervisor).
+    location ^~ /app {
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 600s;
+        proxy_buffering off;
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    # Block hidden files (.env, .git, etc.) except ACME challenges.
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}

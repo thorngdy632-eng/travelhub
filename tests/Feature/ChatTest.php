@@ -78,6 +78,27 @@ class ChatTest extends TestCase
         $this->assertDatabaseCount('messages', 0);
     }
 
+    public function test_message_is_still_saved_when_the_broadcast_server_is_unavailable(): void
+    {
+        Broadcast::partialMock()
+            ->shouldReceive('connection')
+            ->andThrow(new \Illuminate\Broadcasting\BroadcastException('Reverb is not running'));
+
+        $alice = User::factory()->create();
+        $bob = User::factory()->create();
+
+        $this->actingAs($alice)->postJson("/chat/{$bob->id}", ['message' => 'Saved offline'])
+            ->assertCreated()
+            ->assertJsonPath('message', 'Saved offline');
+
+        $this->assertDatabaseHas('messages', [
+            'sender_id' => $alice->id,
+            'receiver_id' => $bob->id,
+            'message' => 'Saved offline',
+        ]);
+        $this->assertSame(1, $bob->notifications()->count());
+    }
+
     private function configureBroadcasting(): void
     {
         config([
