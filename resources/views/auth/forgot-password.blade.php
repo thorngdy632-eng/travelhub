@@ -4,6 +4,12 @@
         <h1 class="th-form-title">{{ __('Forgot Password?') }}</h1>
         <p class="th-form-sub">{{ __("No worries! We'll help you reset it.") }}</p>
     </div>
+    @if (app()->environment('production') && ! \App\Models\User::mailDeliveryConfigured())
+        <div class="th-alert th-alert-danger" role="alert">
+            <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+            <span>{{ __('Email delivery is not configured on this server. Contact an administrator or use the server console to reset your password.') }}</span>
+        </div>
+    @endif
     <x-auth-session-status class="mb-4" :status="session('status')" />
     <form method="POST" action="{{ route('password.email') }}">
         @csrf

@@ -4,7 +4,9 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -69,5 +71,38 @@ class PasswordResetTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_server_console_command_can_reset_a_users_password(): void
+    {
+        $user = User::factory()->create(['email' => 'reset@example.com']);
+
+        $this->artisan('travelhub:reset-password', [
+            'email' => 'reset@example.com',
+            '--password' => 'NewStrongPass123',
+        ])->assertSuccessful();
+
+        $this->assertTrue(Hash::check('NewStrongPass123', $user->fresh()->password));
+    }
+
+    public function test_forgot_password_warns_when_mail_delivery_is_unavailable_in_production(): void
+    {
+        Notification::fake();
+
+        $this->app->detectEnvironment(fn () => 'production');
+        config(['mail.default' => 'log']);
+
+        $user = User::factory()->create(['email' => 'reset@example.com']);
+
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $this->get('/forgot-password')
+            ->assertOk()
+            ->assertSee('Email delivery is not configured on this server.');
+
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertSessionHasErrors('email');
+
+        Notification::assertNothingSent();
     }
 }

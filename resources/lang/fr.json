@@ -379,5 +379,6 @@
     "The verification code is invalid or has expired.": "Le code de vérification est invalide ou a expiré.",
     "Verify email": "Vérifier l’e-mail",
     "Email verified.": "E-mail vérifié.",
-    "Email delivery is unavailable, so your account was verified automatically.": "Le service e-mail est indisponible, votre compte a donc été vérifié automatiquement."
+    "Email delivery is unavailable, so your account was verified automatically.": "Le service e-mail est indisponible, votre compte a donc été vérifié automatiquement.",
+    "Email delivery is not configured on this server. Contact an administrator or use the server console to reset your password.": "L’envoi d’e-mails n’est pas configuré sur ce serveur. Contactez un administrateur ou utilisez la console du serveur pour réinitialiser votre mot de passe."
 }
