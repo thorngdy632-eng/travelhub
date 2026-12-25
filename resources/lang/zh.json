@@ -378,5 +378,6 @@
     "We could not send the verification email. Please check mail settings or contact an administrator.": "无法发送验证邮件。请检查邮件设置或联系管理员。",
     "The verification code is invalid or has expired.": "验证码无效或已过期。",
     "Verify email": "验证邮箱",
-    "Email verified.": "邮箱已验证。"
+    "Email verified.": "邮箱已验证。",
+    "Email delivery is unavailable, so your account was verified automatically.": "邮件服务不可用，因此您的账户已自动验证。"
 }

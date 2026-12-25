@@ -378,5 +378,6 @@
     "We could not send the verification email. Please check mail settings or contact an administrator.": "យើងមិនអាចផ្ញើអ៊ីមែលផ្ទៀងផ្ទាត់បានទេ។ សូមពិនិត្យការកំណត់អ៊ីមែល ឬទាក់ទងអ្នកគ្រប់គ្រង។",
     "The verification code is invalid or has expired.": "លេខកូដផ្ទៀងផ្ទាត់មិនត្រឹមត្រូវ ឬបានផុតកំណត់។",
     "Verify email": "ផ្ទៀងផ្ទាត់អ៊ីមែល",
-    "Email verified.": "បានផ្ទៀងផ្ទាត់អ៊ីមែល។"
+    "Email verified.": "បានផ្ទៀងផ្ទាត់អ៊ីមែល។",
+    "Email delivery is unavailable, so your account was verified automatically.": "ការផ្ញើអ៊ីមែលមិនអាចប្រើបាន ដូច្នេះគណនីរបស់អ្នកត្រូវបានផ្ទៀងផ្ទាត់ដោយស្វ័យប្រវត្តិ។"
 }

@@ -45,7 +45,11 @@ class RegisteredUserController extends Controller
             'role' => $data['role'] ?? User::ROLE_TRAVELER,
         ]);
 
-        if (config('travel.auto_verify_email')) {
+        $autoVerifyByConfig = (bool) config('travel.auto_verify_email');
+        $autoVerifyByMail = (bool) config('travel.auto_verify_on_mail_failure')
+            && ! User::mailDeliveryConfigured();
+
+        if ($autoVerifyByConfig || $autoVerifyByMail) {
             $user->markEmailAsVerified();
         }
 
@@ -53,8 +57,16 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        if ($user->verificationMailFailed) {
-            return redirect(route('verification.notice', absolute: false))->with('mail_failed', true);
+        $fallbackVerified = false;
+
+        if (! $user->hasVerifiedEmail() && $user->verificationMailFailed && config('travel.auto_verify_on_mail_failure')) {
+            $user->markEmailVerifiedCleanly();
+            $fallbackVerified = true;
+        }
+
+        if ($fallbackVerified || (! $autoVerifyByConfig && $autoVerifyByMail)) {
+            return redirect(route('dashboard', absolute: false))
+                ->with('status', 'Email delivery is unavailable, so your account was verified automatically.');
         }
 
         return redirect(route('dashboard', absolute: false));

@@ -37,11 +37,7 @@ class AdminUserController extends Controller
     {
         Gate::authorize('viewAny', User::class);
 
-        $user->forceFill([
-            'email_verified_at' => $user->email_verified_at ?? now(),
-            'email_verification_code' => null,
-            'email_verification_code_expires_at' => null,
-        ])->save();
+        $user->markEmailVerifiedCleanly();
 
         return back()->with('status', 'Email verified.');
     }

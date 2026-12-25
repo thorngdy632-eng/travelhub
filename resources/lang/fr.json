@@ -378,5 +378,6 @@
     "We could not send the verification email. Please check mail settings or contact an administrator.": "Impossible d’envoyer l’e-mail de vérification. Vérifiez les paramètres de messagerie ou contactez un administrateur.",
     "The verification code is invalid or has expired.": "Le code de vérification est invalide ou a expiré.",
     "Verify email": "Vérifier l’e-mail",
-    "Email verified.": "E-mail vérifié."
+    "Email verified.": "E-mail vérifié.",
+    "Email delivery is unavailable, so your account was verified automatically.": "Le service e-mail est indisponible, votre compte a donc été vérifié automatiquement."
 }

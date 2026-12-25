@@ -100,6 +100,39 @@ class User extends Authenticatable implements MustVerifyEmail
         }
     }
 
+    public static function mailDeliveryConfigured(): bool
+    {
+        $mailer = (string) config('mail.default');
+
+        if (in_array($mailer, ['log', 'array', 'null'], true)) {
+            return false;
+        }
+
+        if ($mailer === 'smtp') {
+            $username = (string) config('mail.mailers.smtp.username');
+            $password = (string) config('mail.mailers.smtp.password');
+            $from = (string) config('mail.from.address');
+
+            if ($username === '' || $password === '' || $from === ''
+                || str_contains($username, 'your-gmail-address')
+                || str_contains($from, 'your-gmail-address')
+                || str_contains($password, 'replace-with')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function markEmailVerifiedCleanly(): void
+    {
+        $this->forceFill([
+            'email_verified_at' => $this->email_verified_at ?? now(),
+            'email_verification_code' => null,
+            'email_verification_code_expires_at' => null,
+        ])->save();
+    }
+
     public function roleLabel(): string
     {
         return __(self::ROLE_LABELS[$this->role] ?? ucfirst((string) $this->role));

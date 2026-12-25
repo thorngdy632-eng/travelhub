@@ -422,6 +422,8 @@ Production defaults to `AUTO_VERIFY_EMAIL=false` so real email verification is e
 php artisan tinker --execute="\App\Models\User::where('email','you@example.com')->update(['email_verified_at'=>now(),'email_verification_code'=>null,'email_verification_code_expires_at'=>null]);"
 ```
 
+Production also defaults **`AUTO_VERIFY_ON_MAIL_FAILURE=true`**: when `MAIL_MAILER=log`/placeholder credentials or SMTP sending fails, registration and `/verify-email` verify the account automatically instead of trapping the user (with the notice “Email delivery is unavailable, so your account was verified automatically.”). Set `AUTO_VERIFY_ON_MAIL_FAILURE=false` if you require strict email verification even during SMTP outages. If you run Docker, recreate the container after editing `.env` (`docker compose up -d --force-recreate app`) before `optimize:clear` and `config:cache` so container environment values refresh.
+
 ### Gmail App Password (fixes SMTP 535 BadCredentials)
 
 1. Enable 2-Step Verification on the Google account.

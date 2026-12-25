@@ -142,4 +142,41 @@ class EmailVerificationTest extends TestCase
         $this->artisan('travelhub:test-mail', ['email' => 'thorngdy632@gmail.com'])
             ->assertSuccessful();
     }
+
+    public function test_unconfigured_mailer_auto_verifies_account_when_fallback_enabled(): void
+    {
+        config([
+            'travel.auto_verify_email' => false,
+            'travel.auto_verify_on_mail_failure' => true,
+            'mail.default' => 'log',
+        ]);
+
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->get('/verify-email')
+            ->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_registration_auto_verifies_when_mail_is_unavailable(): void
+    {
+        config([
+            'travel.auto_verify_email' => false,
+            'travel.auto_verify_on_mail_failure' => true,
+            'mail.default' => 'log',
+        ]);
+
+        $response = $this->post('/register', [
+            'name' => 'Mail Unavailable',
+            'email' => 'mail-unavailable@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $response->assertRedirect(route('dashboard', absolute: false))
+            ->assertSessionHas('status', 'Email delivery is unavailable, so your account was verified automatically.');
+        $this->assertAuthenticated();
+        $this->assertTrue(auth()->user()->hasVerifiedEmail());
+    }
 }

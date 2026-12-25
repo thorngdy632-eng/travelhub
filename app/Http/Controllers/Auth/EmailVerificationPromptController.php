@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,11 +15,18 @@ class EmailVerificationPromptController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse|View
     {
-        if (! $request->user()->hasVerifiedEmail() && config('travel.auto_verify_email')) {
-            $request->user()->markEmailAsVerified();
+        $user = $request->user();
+
+        if (! $user->hasVerifiedEmail()) {
+            $autoVerify = (bool) config('travel.auto_verify_email')
+                || ((bool) config('travel.auto_verify_on_mail_failure') && ! User::mailDeliveryConfigured());
+
+            if ($autoVerify) {
+                $user->markEmailAsVerified();
+            }
         }
 
-        return $request->user()->hasVerifiedEmail()
+        return $user->hasVerifiedEmail()
                     ? redirect()->intended(route('dashboard', absolute: false))
                     : view('auth.verify-email');
     }

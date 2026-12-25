@@ -78,4 +78,9 @@ return [
     // Automated tests always verify the real email/code flow.
     'auto_verify_email' => env('APP_ENV', 'production') !== 'testing'
         && filter_var(env('AUTO_VERIFY_EMAIL', env('APP_ENV', 'production') === 'local'), FILTER_VALIDATE_BOOL),
+    // In production, don't trap users when SMTP is missing/misconfigured:
+    // auto-verify when mail is not deliverable or sending fails. Set
+    // AUTO_VERIFY_ON_MAIL_FAILURE=false to require email strictly.
+    'auto_verify_on_mail_failure' => env('APP_ENV', 'production') !== 'testing'
+        && filter_var(env('AUTO_VERIFY_ON_MAIL_FAILURE', env('APP_ENV', 'production') === 'production'), FILTER_VALIDATE_BOOL),
 ];
