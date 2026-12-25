@@ -91,6 +91,23 @@ class AuthorizationTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $other->id]);
     }
 
+    public function test_admin_can_manually_verify_a_users_email(): void
+    {
+        $admin = $this->user('admin');
+        $attacker = $this->user();
+        $target = User::factory()->unverified()->create();
+
+        $this->actingAs($attacker)->post("/admin/users/{$target->id}/verify-email")
+            ->assertForbidden();
+
+        $this->actingAs($admin)->post("/admin/users/{$target->id}/verify-email")
+            ->assertRedirect();
+
+        $target->refresh();
+        $this->assertTrue($target->hasVerifiedEmail());
+        $this->assertNull($target->email_verification_code);
+    }
+
     public function test_admin_cannot_delete_or_demote_themselves(): void
     {
         $admin = $this->user('admin');

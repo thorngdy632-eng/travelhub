@@ -365,5 +365,18 @@
     "Back": "Back",
     "Search messages": "Search messages",
     "Open admin center": "Open admin center",
-    "Manage users, moderate messages, and oversee all places and fuel prices.": "Manage users, moderate messages, and oversee all places and fuel prices."
+    "Manage users, moderate messages, and oversee all places and fuel prices.": "Manage users, moderate messages, and oversee all places and fuel prices.",
+    "Verify Email": "Verify Email",
+    "Verification code": "Verification code",
+    "Your verification code is: :code": "Your verification code is: :code",
+    "Enter this 6-digit code on the verification page. It expires in 15 minutes.": "Enter this 6-digit code on the verification page. It expires in 15 minutes.",
+    "Or click the button below to verify your email address.": "Or click the button below to verify your email address.",
+    "Verify Email Address": "Verify Email Address",
+    "If you did not create an account, no further action is required.": "If you did not create an account, no further action is required.",
+    "Enter the 6-digit code from your email. The link in the email also works.": "Enter the 6-digit code from your email. The link in the email also works.",
+    "We've sent a verification link and 6-digit code to": "We've sent a verification link and 6-digit code to",
+    "We could not send the verification email. Please check mail settings or contact an administrator.": "We could not send the verification email. Please check mail settings or contact an administrator.",
+    "The verification code is invalid or has expired.": "The verification code is invalid or has expired.",
+    "Verify email": "Verify email",
+    "Email verified.": "Email verified."
 }

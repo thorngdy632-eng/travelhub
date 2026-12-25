@@ -53,6 +53,10 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
+        if ($user->verificationMailFailed) {
+            return redirect(route('verification.notice', absolute: false))->with('mail_failed', true);
+        }
+
         return redirect(route('dashboard', absolute: false));
     }
 }

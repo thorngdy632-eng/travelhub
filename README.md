@@ -4,7 +4,7 @@ A Laravel 12 travel information and community web app for Cambodia. It combines 
 
 ## Features
 
-- **Authentication:** Laravel Breeze (Blade) registration, login, email verification, password reset, profile editing and password confirmation; admin role manages users at `/admin/users`.
+- **Authentication:** Laravel Breeze (Blade) registration, login, email verification (signed link + 6-digit code form), password reset, profile editing and password confirmation; admin role manages users at `/admin/users` and can manually verify unverified users.
 - **Admin superuser:** `/admin` Admin Control Center with system stats/tools, `/admin/messages` Message Moderation, and full admin policy overrides (manage users, all places, fuel prices and edit/delete any chat message).
 - **Two-factor authentication:** TOTP via `pragmarx/google2fa` with an inline SVG QR code on `/2fa`, one-time recovery codes and a `/2fa/challenge` gate for every page.
 - **Real-time chat:** Laravel Reverb + Laravel Echo + Pusher protocol; private one-to-one conversations, unread badges, online presence, typing indicator, read receipts, media, forwarding and live notifications on `/chat`.

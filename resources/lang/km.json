@@ -365,5 +365,18 @@
     "Back": "ត្រឡប់ក្រោយ",
     "Search messages": "ស្វែងរកសារ",
     "Open admin center": "បើកមជ្ឈមណ្ឌលគ្រប់គ្រង",
-    "Manage users, moderate messages, and oversee all places and fuel prices.": "គ្រប់គ្រងអ្នកប្រើប្រាស់ ត្រួតពិនិត្យសារ និងតាមដានទីតាំង និងតម្លៃប្រេងទាំងអស់។"
+    "Manage users, moderate messages, and oversee all places and fuel prices.": "គ្រប់គ្រងអ្នកប្រើប្រាស់ ត្រួតពិនិត្យសារ និងតាមដានទីតាំង និងតម្លៃប្រេងទាំងអស់។",
+    "Verify Email": "ផ្ទៀងផ្ទាត់អ៊ីមែល",
+    "Verification code": "លេខកូដផ្ទៀងផ្ទាត់",
+    "Your verification code is: :code": "លេខកូដផ្ទៀងផ្ទាត់របស់អ្នកគឺ៖ :code",
+    "Enter this 6-digit code on the verification page. It expires in 15 minutes.": "បញ្ចូលលេខកូដ 6 ខ្ទង់នេះនៅទំព័រផ្ទៀងផ្ទាត់។ វាផុតកំណត់ក្នុងរយៈពេល 15 នាទី។",
+    "Or click the button below to verify your email address.": "ឬចុចប៊ូតុងខាងក្រោមដើម្បីផ្ទៀងផ្ទាត់អាសយដ្ឋានអ៊ីមែលរបស់អ្នក។",
+    "Verify Email Address": "ផ្ទៀងផ្ទាត់អាសយដ្ឋានអ៊ីមែល",
+    "If you did not create an account, no further action is required.": "ប្រសិនបើអ្នកមិនបានបង្កើតគណនីទេ មិនចាំបាច់ធ្វើអ្វីបន្ថែមទេ។",
+    "Enter the 6-digit code from your email. The link in the email also works.": "បញ្ចូលលេខកូដ 6 ខ្ទង់ពីអ៊ីមែលរបស់អ្នក។ តំណក្នុងអ៊ីមែលក៏អាចប្រើបានដែរ។",
+    "We've sent a verification link and 6-digit code to": "យើងបានផ្ញើតំណផ្ទៀងផ្ទាត់ និងលេខកូដ 6 ខ្ទង់ទៅ",
+    "We could not send the verification email. Please check mail settings or contact an administrator.": "យើងមិនអាចផ្ញើអ៊ីមែលផ្ទៀងផ្ទាត់បានទេ។ សូមពិនិត្យការកំណត់អ៊ីមែល ឬទាក់ទងអ្នកគ្រប់គ្រង។",
+    "The verification code is invalid or has expired.": "លេខកូដផ្ទៀងផ្ទាត់មិនត្រឹមត្រូវ ឬបានផុតកំណត់។",
+    "Verify email": "ផ្ទៀងផ្ទាត់អ៊ីមែល",
+    "Email verified.": "បានផ្ទៀងផ្ទាត់អ៊ីមែល។"
 }

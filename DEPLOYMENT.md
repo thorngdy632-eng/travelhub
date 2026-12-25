@@ -397,6 +397,31 @@ If you cannot run Reverb at all, present the chat feature as stored HTTP chat on
 
 New registrations implement `MustVerifyEmail`; verification and password-reset emails need working SMTP. Pre-seeded demo accounts are created already verified. If the host blocks outbound SMTP on port 465, try port 587 with `MAIL_SCHEME=smtp` and `MAIL_PORT=587`, or use your provider's SMTP details. After editing mail values run `php artisan config:clear` (or rebuild `config:cache`).
 
+**Email verification code form:** registration sends both a signed verification link and a 6-digit code (valid 15 minutes). The `/verify-email` page includes a **Verification code** input, a **Verify Email** button and **Resend Verification Email**. If mail delivery fails, the page and resend action now show a clear error instead of failing silently. Test the server mailer after configuring `.env` and caches:
+
+```bash
+php artisan optimize:clear && php artisan config:cache
+php artisan travelhub:test-mail you@example.com
+```
+
+Check that `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtps`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=465`, `MAIL_USERNAME` and `MAIL_FROM_ADDRESS` are the same Gmail address, and `MAIL_PASSWORD` is a 16-character Google **App Password with no spaces** (not the normal Gmail password). Also check Gmail spam/updates tabs and `storage/logs/laravel.log`.
+
+If SMTP cannot be fixed immediately on hosting and you intentionally want new accounts verified automatically, add this to the server `.env` and rebuild caches:
+
+```dotenv
+AUTO_VERIFY_EMAIL=true
+```
+
+```bash
+php artisan optimize:clear && php artisan config:cache
+```
+
+Production defaults to `AUTO_VERIFY_EMAIL=false` so real email verification is enforced; set it back to `false` once mail works. Existing currently-unverified accounts can be verified by an admin from `/admin/users` (**Verify email** button) or with:
+
+```bash
+php artisan tinker --execute="\App\Models\User::where('email','you@example.com')->update(['email_verified_at'=>now(),'email_verification_code'=>null,'email_verification_code_expires_at'=>null]);"
+```
+
 ### Gmail App Password (fixes SMTP 535 BadCredentials)
 
 1. Enable 2-Step Verification on the Google account.
@@ -457,6 +482,8 @@ php artisan tinker --execute="Mail::raw('TravelHub mail test', fn (\$m) => \$m->
 | CSS/JS works on localhost but not on the domain | The JS was built with local `VITE_REVERB_HOST=localhost`; set the public domain/443/https and run `npm run build` again (or `npm run build:hosting -- --domain=... --key=...` locally); `travelhub:preflight` detects this |
 | 419 Page Expired | Run migrations (sessions table), check `APP_URL`, `SESSION_DOMAIN=null`, and `SESSION_SECURE_COOKIE=true` only on HTTPS; clear browser cookies and config cache |
 | SMTP 535 BadCredentials | Use a Gmail App Password (not the account password), `MAIL_USERNAME` = `MAIL_FROM_ADDRESS`, rebuild config cache |
+| Registration says “verification link/code sent” but no email arrives | Run `php artisan optimize:clear && php artisan config:cache`, then `php artisan travelhub:test-mail you@example.com`; fix `MAIL_*` (App Password, same Gmail sender), check spam and `storage/logs/laravel.log`. The `/verify-email` page also accepts the 6-digit code. If mail is unavailable, admin can verify the user in `/admin/users`, or set `AUTO_VERIFY_EMAIL=true` in `.env` and rebuild config cache |
+| Verification code rejected | Codes expire after 15 minutes and resending replaces the old code; click **Resend Verification Email** and use the newest 6-digit code or the email link |
 | 2FA QR area is empty | Confirm PHP `xmlwriter`/`xml` are enabled (`php -m`), run `composer check-platform-reqs` and `composer install --no-dev --optimize-autoloader` on the server; clear view/config cache |
 | 2FA codes stopped working | `APP_KEY` was changed; restore the previous `APP_KEY` or have users disable/re-enroll (disable requires password) |
 | Chat messages do not appear live | `sudo supervisorctl status`; `curl http://127.0.0.1:8080/up`; Nginx `/app` proxy config and `nginx -t`; browser console check for `wss://your-domain/app/...`; verify production `VITE_REVERB_*` were used for `npm run build`; check `storage/logs/laravel.log` and `storage/logs/reverb.log` |

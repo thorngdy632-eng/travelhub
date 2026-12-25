@@ -23,6 +23,12 @@ class EmailVerificationNotificationController extends Controller
 
         $request->user()->sendEmailVerificationNotification();
 
+        if ($request->user()->verificationMailFailed) {
+            return back()
+                ->with('mail_failed', true)
+                ->withErrors(['email' => __('We could not send the verification email. Please check mail settings or contact an administrator.')]);
+        }
+
         return back()->with('status', 'verification-link-sent');
     }
 }

@@ -32,6 +32,14 @@
                             <span class="glass-pill th-badge {{ $u->role === 'admin' ? '' : 'th-badge-success' }}">{{ $u->roleLabel() }}</span>
                         </td>
                         <td class="text-end text-nowrap">
+                            @if (! $u->hasVerifiedEmail())
+                                <form class="d-inline" method="POST" action="{{ route('admin.users.verify-email', $u) }}">
+                                    @csrf
+                                    <button type="submit" class="th-btn th-btn-sm th-btn-outline">
+                                        <i class="bi bi-envelope-check" aria-hidden="true"></i>{{ __('Verify email') }}
+                                    </button>
+                                </form>
+                            @endif
                             @can('update', $u)
                                 <form class="d-inline-flex align-items-center gap-1" method="POST" action="{{ route('admin.users.update', $u) }}">
                                     @csrf

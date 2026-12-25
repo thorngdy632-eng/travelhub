@@ -3,9 +3,12 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Notifications\VerifyEmailWithCode;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
@@ -54,5 +57,89 @@ class EmailVerificationTest extends TestCase
         $this->actingAs($user)->get($verificationUrl);
 
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_verification_screen_has_code_form_and_sending_saves_a_code(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->get('/verify-email')
+            ->assertOk()
+            ->assertSee('Verification code')
+            ->assertSee('name="code"', false)
+            ->assertSee('Verify Email')
+            ->assertSee('Resend Verification Email');
+
+        $this->actingAs($user)->post('/email/verification-notification')
+            ->assertSessionHas('status', 'verification-link-sent');
+
+        $user->refresh();
+
+        $this->assertNotNull($user->email_verification_code);
+        $this->assertNotNull($user->email_verification_code_expires_at);
+        Notification::assertSentTo($user, VerifyEmailWithCode::class);
+    }
+
+    public function test_email_can_be_verified_with_the_6_digit_code(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->post('/email/verification-notification');
+
+        $sentCode = null;
+        Notification::assertSentTo($user, VerifyEmailWithCode::class, function ($notification) use (&$sentCode) {
+            $sentCode = $notification->code;
+
+            return true;
+        });
+
+        $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $sentCode);
+
+        $wrongCode = $sentCode === '000000' ? '111111' : '000000';
+        $this->actingAs($user)->post('/verify-email/code', ['code' => $wrongCode])
+            ->assertSessionHasErrors('code');
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+
+        $this->actingAs($user)->post('/verify-email/code', ['code' => $sentCode])
+            ->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+
+        $user->refresh();
+        $this->assertTrue($user->hasVerifiedEmail());
+        $this->assertNull($user->email_verification_code);
+        $this->assertNull($user->email_verification_code_expires_at);
+    }
+
+    public function test_expired_verification_code_is_rejected(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->post('/email/verification-notification');
+
+        $sentCode = null;
+        Notification::assertSentTo($user, VerifyEmailWithCode::class, function ($notification) use (&$sentCode) {
+            $sentCode = $notification->code;
+
+            return true;
+        });
+
+        $user->forceFill(['email_verification_code_expires_at' => now()->subMinute()])->save();
+
+        $this->actingAs($user)->post('/verify-email/code', ['code' => $sentCode])
+            ->assertSessionHasErrors('code');
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_mail_test_command_reports_success(): void
+    {
+        Mail::fake();
+
+        $this->artisan('travelhub:test-mail', ['email' => 'thorngdy632@gmail.com'])
+            ->assertSuccessful();
     }
 }

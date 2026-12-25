@@ -365,5 +365,18 @@
     "Back": "返回",
     "Search messages": "搜索消息",
     "Open admin center": "打开管理员中心",
-    "Manage users, moderate messages, and oversee all places and fuel prices.": "管理用户、审核消息，并监督所有地点和燃油价格。"
+    "Manage users, moderate messages, and oversee all places and fuel prices.": "管理用户、审核消息，并监督所有地点和燃油价格。",
+    "Verify Email": "验证邮箱",
+    "Verification code": "验证码",
+    "Your verification code is: :code": "您的验证码是：:code",
+    "Enter this 6-digit code on the verification page. It expires in 15 minutes.": "在验证页面输入此 6 位验证码。它将在 15 分钟后过期。",
+    "Or click the button below to verify your email address.": "或点击下方按钮验证您的邮箱地址。",
+    "Verify Email Address": "验证邮箱地址",
+    "If you did not create an account, no further action is required.": "如果您没有创建账户，则无需采取进一步操作。",
+    "Enter the 6-digit code from your email. The link in the email also works.": "输入邮件中的 6 位验证码。邮件中的链接同样有效。",
+    "We've sent a verification link and 6-digit code to": "我们已将验证链接和 6 位验证码发送至",
+    "We could not send the verification email. Please check mail settings or contact an administrator.": "无法发送验证邮件。请检查邮件设置或联系管理员。",
+    "The verification code is invalid or has expired.": "验证码无效或已过期。",
+    "Verify email": "验证邮箱",
+    "Email verified.": "邮箱已验证。"
 }

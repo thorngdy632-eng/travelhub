@@ -22,6 +22,11 @@ class VerifyEmailController extends Controller
             event(new Verified($request->user()));
         }
 
+        $request->user()->forceFill([
+            'email_verification_code' => null,
+            'email_verification_code_expires_at' => null,
+        ])->save();
+
         return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
     }
 }

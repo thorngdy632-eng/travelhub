@@ -365,5 +365,18 @@
     "Back": "Retour",
     "Search messages": "Rechercher des messages",
     "Open admin center": "Ouvrir le centre administrateur",
-    "Manage users, moderate messages, and oversee all places and fuel prices.": "Gérez les utilisateurs, modérez les messages et supervisez tous les lieux et prix du carburant."
+    "Manage users, moderate messages, and oversee all places and fuel prices.": "Gérez les utilisateurs, modérez les messages et supervisez tous les lieux et prix du carburant.",
+    "Verify Email": "Vérifier l’e-mail",
+    "Verification code": "Code de vérification",
+    "Your verification code is: :code": "Votre code de vérification est : :code",
+    "Enter this 6-digit code on the verification page. It expires in 15 minutes.": "Saisissez ce code à 6 chiffres sur la page de vérification. Il expire dans 15 minutes.",
+    "Or click the button below to verify your email address.": "Ou cliquez sur le bouton ci-dessous pour vérifier votre adresse e-mail.",
+    "Verify Email Address": "Vérifier l’adresse e-mail",
+    "If you did not create an account, no further action is required.": "Si vous n’avez pas créé de compte, aucune autre action n’est requise.",
+    "Enter the 6-digit code from your email. The link in the email also works.": "Saisissez le code à 6 chiffres reçu par e-mail. Le lien contenu dans l’e-mail fonctionne aussi.",
+    "We've sent a verification link and 6-digit code to": "Nous avons envoyé un lien de vérification et un code à 6 chiffres à",
+    "We could not send the verification email. Please check mail settings or contact an administrator.": "Impossible d’envoyer l’e-mail de vérification. Vérifiez les paramètres de messagerie ou contactez un administrateur.",
+    "The verification code is invalid or has expired.": "Le code de vérification est invalide ou a expiré.",
+    "Verify email": "Vérifier l’e-mail",
+    "Email verified.": "E-mail vérifié."
 }

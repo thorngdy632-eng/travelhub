@@ -32,4 +32,17 @@ class AdminUserController extends Controller
 
         return back()->with('status', 'User deleted.');
     }
+
+    public function verifyEmail(User $user)
+    {
+        Gate::authorize('viewAny', User::class);
+
+        $user->forceFill([
+            'email_verified_at' => $user->email_verified_at ?? now(),
+            'email_verification_code' => null,
+            'email_verification_code_expires_at' => null,
+        ])->save();
+
+        return back()->with('status', 'Email verified.');
+    }
 }

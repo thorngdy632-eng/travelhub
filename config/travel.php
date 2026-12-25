@@ -72,8 +72,10 @@ return [
     'demo_admin_password' => env('DEMO_ADMIN_PASSWORD') ?: 'admin@123',
     'demo_local_password' => env('DEMO_LOCAL_PASSWORD') ?: 'password',
     'demo_traveler_password' => env('DEMO_TRAVELER_PASSWORD') ?: 'password',
-    // Local development convenience: auto-verify accounts so no SMTP is needed.
-    // Only active when APP_ENV=local; set AUTO_VERIFY_EMAIL=false to test verification.
-    'auto_verify_email' => env('APP_ENV', 'production') === 'local'
-        && env('AUTO_VERIFY_EMAIL', true),
+    // Local defaults to auto-verify so no SMTP is needed. Production defaults
+    // to real email verification, but hosting can explicitly set
+    // AUTO_VERIFY_EMAIL=true in .env if email delivery is unavailable.
+    // Automated tests always verify the real email/code flow.
+    'auto_verify_email' => env('APP_ENV', 'production') !== 'testing'
+        && filter_var(env('AUTO_VERIFY_EMAIL', env('APP_ENV', 'production') === 'local'), FILTER_VALIDATE_BOOL),
 ];
