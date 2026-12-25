@@ -1,0 +1,10 @@
+# TravelHub Cambodia - Docker upload limits override.
+# Docker Compose loads this file automatically alongside docker-compose.yml.
+# It raises PHP upload limits inside the "app" container to match the app
+# (chat media up to 20 MB, place photos up to 4 MB, profile photos 2 MB).
+# Also ensure your Nginx config (docker/nginx/default.conf) has:
+#   client_max_body_size 32m;
+services:
+  app:
+    volumes:
+      - ./deploy/php-uploads.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro
