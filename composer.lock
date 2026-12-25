@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "98fc02086c119de9d800694c2aa178bd",
+    "content-hash": "3ce0c401ce5ff9f0ffb7c3117107488e",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1831,16 +1831,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.10.15",
+            "version": "2.11.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "6834fd5fd833f721fdfe2786b91a06516a47acd9"
+                "reference": "8e4f42619bc20a38add5d6b901420d5fea19b98d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/6834fd5fd833f721fdfe2786b91a06516a47acd9",
-                "reference": "6834fd5fd833f721fdfe2786b91a06516a47acd9",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/8e4f42619bc20a38add5d6b901420d5fea19b98d",
+                "reference": "8e4f42619bc20a38add5d6b901420d5fea19b98d",
                 "shasum": ""
             },
             "require": {
@@ -1877,7 +1877,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "2.11-dev"
+                    "dev-main": "2.12-dev"
                 }
             },
             "autoload": {
@@ -1930,7 +1930,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-18T04:09:16+00:00"
+            "time": "2026-12-22T01:44:06+00:00"
         },
         {
             "name": "league/config",
@@ -2492,16 +2492,16 @@
         },
         {
             "name": "nesbot/carbon",
-            "version": "3.16.0",
+            "version": "3.16.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CarbonPHP/carbon.git",
-                "reference": "17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c"
+                "reference": "c4507bf22f272f3d632e77322a5e17a86f1de766"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c",
-                "reference": "17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c",
+                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/c4507bf22f272f3d632e77322a5e17a86f1de766",
+                "reference": "c4507bf22f272f3d632e77322a5e17a86f1de766",
                 "shasum": ""
             },
             "require": {
@@ -2590,7 +2590,7 @@
                     "type": "opencollective"
                 }
             ],
-            "time": "2026-12-17T21:43:21+00:00"
+            "time": "2026-12-21T21:25:25+00:00"
         },
         {
             "name": "nette/schema",
@@ -4441,75 +4441,6 @@
                 }
             ],
             "time": "2024-06-11T12:45:25+00:00"
-        },
-        {
-            "name": "simplesoftwareio/simple-qrcode",
-            "version": "4.2.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/SimpleSoftwareIO/simple-qrcode.git",
-                "reference": "916db7948ca6772d54bb617259c768c9cdc8d537"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/SimpleSoftwareIO/simple-qrcode/zipball/916db7948ca6772d54bb617259c768c9cdc8d537",
-                "reference": "916db7948ca6772d54bb617259c768c9cdc8d537",
-                "shasum": ""
-            },
-            "require": {
-                "bacon/bacon-qr-code": "^2.0",
-                "ext-gd": "*",
-                "php": ">=7.2|^8.0"
-            },
-            "require-dev": {
-                "mockery/mockery": "~1",
-                "phpunit/phpunit": "~9"
-            },
-            "suggest": {
-                "ext-imagick": "Allows the generation of PNG QrCodes.",
-                "illuminate/support": "Allows for use within Laravel."
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "aliases": {
-                        "QrCode": "SimpleSoftwareIO\\QrCode\\Facades\\QrCode"
-                    },
-                    "providers": [
-                        "SimpleSoftwareIO\\QrCode\\QrCodeServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "SimpleSoftwareIO\\QrCode\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Simple Software LLC",
-                    "email": "support@simplesoftware.io"
-                }
-            ],
-            "description": "Simple QrCode is a QR code generator made for Laravel.",
-            "homepage": "https://www.simplesoftware.io/#/docs/simple-qrcode",
-            "keywords": [
-                "Simple",
-                "generator",
-                "laravel",
-                "qrcode",
-                "wrapper"
-            ],
-            "support": {
-                "issues": "https://github.com/SimpleSoftwareIO/simple-qrcode/issues",
-                "source": "https://github.com/SimpleSoftwareIO/simple-qrcode/tree/4.2.0"
-            },
-            "abandoned": "defectivecode/qrcode",
-            "time": "2021-02-08T20:43:55+00:00"
         },
         {
             "name": "symfony/clock",
@@ -7928,16 +7859,16 @@
         },
         {
             "name": "nunomaduro/collision",
-            "version": "v8.9.6",
+            "version": "v8.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nunomaduro/collision.git",
-                "reference": "68806f9257968f23775bee62970cb90925b79d51"
+                "reference": "53f370ed010d1f6f3efabbc7b071ad4d66815e36"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nunomaduro/collision/zipball/68806f9257968f23775bee62970cb90925b79d51",
-                "reference": "68806f9257968f23775bee62970cb90925b79d51",
+                "url": "https://api.github.com/repos/nunomaduro/collision/zipball/53f370ed010d1f6f3efabbc7b071ad4d66815e36",
+                "reference": "53f370ed010d1f6f3efabbc7b071ad4d66815e36",
                 "shasum": ""
             },
             "require": {
@@ -8020,7 +7951,7 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-11-10T17:06:52+00:00"
+            "time": "2026-12-18T18:38:12+00:00"
         },
         {
             "name": "phar-io/manifest",
@@ -9751,7 +9682,6 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "ext-gd": "*",
         "php": "^8.2"
     },
     "platform-dev": {},

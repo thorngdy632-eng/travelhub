@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
@@ -6,18 +7,29 @@ use Illuminate\Support\Facades\Http;
 
 class ExchangeRateService
 {
+    private const FAILURE_TTL_MINUTES = 2;
+
     /** ['rates' => per 1 USD, 'updated' => unix time], or null on failure. */
     public function latest(): ?array
     {
-        if ($cached = Cache::get('rates')) return $cached;
+        $cached = Cache::get('rates');
+        if (is_array($cached)) {
+            return ($cached['unavailable'] ?? false) ? null : $cached;
+        }
 
         try {
             $res = Http::timeout(5)->get('https://open.er-api.com/v6/latest/USD');
         } catch (\Throwable $e) {
             report($e);
+            $this->cacheFailure();
+
             return null;
         }
-        if (! $res->successful() || $res->json('result') !== 'success') return null;
+        if (! $res->successful() || $res->json('result') !== 'success') {
+            $this->cacheFailure();
+
+            return null;
+        }
 
         $data = [
             'rates' => collect($res->json('rates'))->only(config('travel.currencies'))->all(),
@@ -26,6 +38,11 @@ class ExchangeRateService
         Cache::put('rates', $data, now()->addHour());
 
         return $data;
+    }
+
+    private function cacheFailure(): void
+    {
+        Cache::put('rates', ['unavailable' => true], now()->addMinutes(self::FAILURE_TTL_MINUTES));
     }
 
     public function convert(float $amount, string $from, string $to, array $rates): float

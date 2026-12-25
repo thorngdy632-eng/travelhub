@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Events;
+
+use App\Models\Message;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+
+class MessageUpdated implements ShouldBroadcastNow
+{
+    public function __construct(public Message $message) {}
+
+    public function broadcastOn(): array
+    {
+        return [
+            new PrivateChannel('user.'.$this->message->sender_id),
+            new PrivateChannel('user.'.$this->message->receiver_id),
+        ];
+    }
+}

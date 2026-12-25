@@ -1,11 +1,14 @@
 <?php
+
 namespace App\Http\Controllers;
+
+use App\Http\Middleware\SetLocale;
 
 class LanguageController extends Controller
 {
     public function __invoke(string $locale)
     {
-        abort_unless(in_array($locale, ['en', 'km', 'zh', 'fr'], true), 404);
+        abort_unless(in_array($locale, SetLocale::SUPPORTED, true), 404);
         session(['locale' => $locale]);
 
         return back();

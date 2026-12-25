@@ -4,16 +4,17 @@ A Laravel 12 travel information and community web app for Cambodia. It combines 
 
 ## Features
 
-- **Authentication:** Laravel Breeze (Blade) registration, login, email verification, password reset, profile editing and password confirmation; admin role can manage users at `/admin/users`.
+- **Authentication:** Laravel Breeze (Blade) registration, login, email verification, password reset, profile editing and password confirmation; admin role manages users at `/admin/users`.
+- **Admin superuser:** `/admin` Admin Control Center with system stats/tools, `/admin/messages` Message Moderation, and full admin policy overrides (manage users, all places, fuel prices and edit/delete any chat message).
 - **Two-factor authentication:** TOTP via `pragmarx/google2fa` with an inline SVG QR code on `/2fa`, one-time recovery codes and a `/2fa/challenge` gate for every page.
-- **Real-time chat:** Laravel Reverb + Laravel Echo + Pusher protocol; private one-to-one conversations, unread badges, online presence, typing indicator and read receipts on `/chat`.
+- **Real-time chat:** Laravel Reverb + Laravel Echo + Pusher protocol; private one-to-one conversations, unread badges, online presence, typing indicator, read receipts, media, forwarding and live notifications on `/chat`.
 - **Localization:** `en`, `km`, `fr`, `zh` JSON translations in `resources/lang/`, session-persisted language switcher (`/language/{locale}`), Khmer font/line-height styling, and `App\Support\Khmer` for Khmer digits, riel and dates.
-- **Weather, currency and fuel:** OpenWeatherMap weather (`/weather`, cached 10 minutes), keyless exchange rates from open.er-api.com (`/currency`, cached 1 hour), local fuel price CRUD (`/fuel`) with latest price cards, 30-day high/low/average and weekly/monthly trend charts.
-- **Places and community:** Explore attractions, hotels and emergency contacts (`/places`), favorites, dashboard widgets and avatar uploads.
+- **Weather, currency and fuel:** OpenWeatherMap weather (`/weather`, cached 10 minutes), keyless exchange rates from open.er-api.com (`/currency`, cached 1 hour), local fuel price CRUD (`/fuel`) with latest price cards, 30-day high/low/average and weekly/monthly trend charts, and both Motorbike/Car fuel estimates.
+- **Places and community:** Explore attractions, hotels and emergency contacts (`/places`) with address/Google Plus Code auto-geocoding, photo uploads, favorites, dashboard widgets and avatar uploads; responsive layouts for phones in portrait and landscape.
 
 ## Requirements
 
-- PHP 8.2+ with `gd`, `mbstring`, `openssl`, `curl`, `fileinfo`, `xml`, `dom`, `ctype`, `tokenizer`, `session` and `pdo_mysql` (or `pdo_sqlite` for local use). `gd` is required by `simplesoftwareio/simple-qrcode` for Composer; `intl` and `zip` are recommended.
+- PHP 8.2+ with `mbstring`, `openssl`, `curl`, `fileinfo`, `xml`, `xmlwriter`, `dom`, `ctype`, `tokenizer`, `session` and `pdo_mysql` (or `pdo_sqlite` for local use); `intl` and `zip` are recommended.
 - Composer 2
 - Node.js 20.19+ or 22.12+ (Vite 7) and npm
 - MySQL/MariaDB (production) or SQLite (local default in `.env.example`)
@@ -29,7 +30,7 @@ php artisan key:generate
 Edit `.env`:
 
 - Database: keep `DB_CONNECTION=sqlite` (create `database/database.sqlite` if missing) or set `DB_CONNECTION=mysql` and the `DB_*` values for MySQL.
-- Mail: for real verification/reset emails, use a Gmail **App Password** (see below) or `MAIL_MAILER=log` while developing.
+- Mail: locally the app defaults to `MAIL_MAILER=log` (emails go to `storage/logs/laravel.log`) and `AUTO_VERIFY_EMAIL=true` (new accounts are verified automatically, so you can register and enter the UI without SMTP). For real verification/reset emails, switch to `MAIL_MAILER=smtp` with a Gmail **App Password** (see below) and set `AUTO_VERIFY_EMAIL=false`.
 - Weather: add a free `OPENWEATHER_KEY` from <https://openweathermap.org/api>. Without it the app still runs and shows "Weather unavailable".
 - Reverb: `REVERB_APP_ID`, `REVERB_APP_KEY` and `REVERB_APP_SECRET` must be set (any random strings are fine; `php artisan reverb:install` can generate them). For local development keep `REVERB_SERVER_HOST=127.0.0.1`, `REVERB_SERVER_PORT=8080`, `REVERB_HOST=127.0.0.1`, `REVERB_PORT=8080`, `REVERB_SCHEME=http` and the `VITE_REVERB_*` values pointing to `localhost` / `8080` / `http`.
 
@@ -74,9 +75,11 @@ The test suite runs against in-memory SQLite (configured in `phpunit.xml`) and n
 
 See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the full production guide:
 
-- production `.env` reference, Reverb/Vite values and credentials
+- production `.env` template (`deploy/env.production.example`), Reverb/Vite values and credentials
 - VPS setup with Ubuntu, Nginx (`deploy/nginx.conf.example`), Supervisor (`deploy/supervisor.conf.example`), HTTPS, storage link and caches
-- shared hosting / cPanel steps, including building assets locally when Node is unavailable
+- shared hosting / cPanel steps, including building assets locally with `npm run build:hosting -- --domain=your-domain.com --key=<REVERB_APP_KEY> [--port=443] [--scheme=https]`
+- clean hosting archive: `npm run package:hosting` → `travelhub-hosting.zip` (or `--no-vendor` for Composer-enabled hosts)
+- readiness check on the server: `php artisan travelhub:preflight`
 - non-destructive database steps (`php artisan migrate --force`; never `migrate:fresh` or `db:wipe`)
 - feature-by-feature verification checklist and troubleshooting
 
@@ -84,12 +87,14 @@ See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the full production guide:
 
 | Path | Purpose |
 | --- | --- |
-| `routes/web.php`, `routes/auth.php`, `routes/travelhub.php`, `routes/features.php`, `routes/places.php`, `routes/language.php`, `routes/channels.php`, `routes/chat-channels.php` | Web, auth, travel, chat, admin, language and broadcast channel routes |
-| `app/Http/Controllers/` | Auth, 2FA, chat, fuel, places, travel info, profile and admin controllers |
-| `app/Services/` | Weather, exchange rate, fuel price, dashboard and fuel summary logic |
+| `routes/web.php`, `routes/auth.php`, `routes/travelhub.php`, `routes/features.php`, `routes/places.php`, `routes/admin.php`, `routes/language.php`, `routes/channels.php`, `routes/chat-channels.php` | Web, auth, travel, chat, admin, language and broadcast channel routes |
+| `app/Http/Controllers/` | Auth, 2FA, chat, fuel, places, notifications, travel info, profile and admin controllers |
+| `app/Services/` | Weather, exchange rate, geocoding, fuel price, dashboard, place insights and fuel summary logic |
 | `app/Support/Khmer.php` | Khmer number, riel and date formatting helpers |
 | `resources/lang/{en,km,fr,zh}.json` | Interface translations |
-| `resources/views/` | Blade layouts and pages |
+| `resources/views/` | Blade layouts and pages (including `admin/` dashboard and message moderation) |
 | `resources/js/echo.js`, `resources/js/bootstrap.js` | Laravel Echo configuration for Reverb |
+| `public/images/places/` | Local seed place photos |
 | `database/seeders/DatabaseSeeder.php` | Provinces, places, demo users and 3,000 sample fuel price rows |
-| `deploy/` | Example Nginx and Supervisor configuration files |
+| `deploy/` | Production env template, Nginx/Supervisor examples, hosting front-end build and `package-hosting.mjs` archive helper |
+| `app/Console/Commands/HostingCheck.php` | `php artisan travelhub:preflight` production readiness check |

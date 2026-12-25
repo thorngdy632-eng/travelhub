@@ -1,9 +1,9 @@
 <section>
-    <h2 class="h5 text-danger"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ __('Delete Account') }}</h2>
-    <p class="text-muted small">{{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}</p>
+    <h2 class="th-card-title text-danger"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>{{ __('Delete Account') }}</h2>
+    <p class="th-help mt-2">{{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}</p>
 
-    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmUserDeletion">
-        <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ __('Delete Account') }}
+    <button type="button" class="th-btn th-btn-danger" data-bs-toggle="modal" data-bs-target="#confirmUserDeletion">
+        <i class="bi bi-trash" aria-hidden="true"></i>{{ __('Delete Account') }}
     </button>
 
     <div class="modal fade" id="confirmUserDeletion" tabindex="-1" aria-labelledby="confirmUserDeletionLabel" aria-hidden="true">
@@ -18,17 +18,19 @@
                 </div>
 
                 <div class="modal-body">
-                    <p class="text-muted small">{{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}</p>
-                    <label class="form-label" for="password">{{ __('Password') }}</label>
-                    <input id="password" name="password" type="password" class="form-control @if ($errors->userDeletion->has('password')) is-invalid @endif" placeholder="{{ __('Password') }}">
+                    <p class="th-help mt-0">{{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}</p>
+                    <label class="th-label" for="password">{{ __('Password') }}</label>
+                    <input id="password" name="password" type="password" class="glass-input th-input @if ($errors->userDeletion->has('password')) is-invalid @endif" placeholder="{{ __('Password') }}">
                     @if ($errors->userDeletion->has('password'))
-                        <div class="invalid-feedback">{{ $errors->userDeletion->first('password') }}</div>
+                        <p class="th-error">{{ $errors->userDeletion->first('password') }}</p>
                     @endif
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
-                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1" aria-hidden="true"></i>{{ __('Delete Account') }}</button>
+                    <button type="button" class="th-btn th-btn-outline" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                    <button type="submit" class="th-btn th-btn-danger-solid">
+                        <i class="bi bi-trash" aria-hidden="true"></i>{{ __('Delete Account') }}
+                    </button>
                 </div>
             </form>
         </div>

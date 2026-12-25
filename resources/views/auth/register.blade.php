@@ -1,52 +1,60 @@
 <x-guest-layout>
+    <div class="th-form-head">
+        <span class="th-form-badge"><i class="bi bi-person-plus" aria-hidden="true"></i>{{ __('Register') }}</span>
+        <h1 class="th-form-title">{{ __('Create Account') }}</h1>
+        <p class="th-form-sub">{{ __('Join TravelHub Cambodia') }}</p>
+    </div>
     <form method="POST" action="{{ route('register') }}">
         @csrf
-
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
+        <div class="th-field">
+            <label class="th-label" for="name">{{ __('Name') }}</label>
+            <div class="th-input-icon">
+                <i class="bi bi-person" aria-hidden="true"></i>
+                <input id="name" class="glass-input th-input @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required autofocus autocomplete="name">
+            </div>
             <x-input-error :messages="$errors->get('name')" class="mt-2" />
         </div>
-
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
+        <div class="th-field">
+            <label class="th-label" for="email">{{ __('Email') }}</label>
+            <div class="th-input-icon">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                <input id="email" class="glass-input th-input @error('email') is-invalid @enderror" type="email" name="email" value="{{ old('email') }}" required autocomplete="username">
+            </div>
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="th-form-grid">
+            <div class="th-field">
+                <label class="th-label" for="password">{{ __('Password') }}</label>
+                <div class="th-input-icon">
+                    <i class="bi bi-lock" aria-hidden="true"></i>
+                    <input id="password" class="glass-input th-input @error('password') is-invalid @enderror" type="password" name="password" required autocomplete="new-password">
+                </div>
+                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            </div>
+            <div class="th-field">
+                <label class="th-label" for="password_confirmation">{{ __('Confirm Password') }}</label>
+                <div class="th-input-icon">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    <input id="password_confirmation" class="glass-input th-input" type="password" name="password_confirmation" required autocomplete="new-password">
+                </div>
+            </div>
         </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div class="th-field">
+            <label class="th-label" for="role">{{ __('I am a') }}</label>
+            <div class="th-input-icon">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
+                <select id="role" name="role" class="glass-input th-input @error('role') is-invalid @enderror" aria-label="{{ __('I am a') }}" required>
+                    @foreach (\App\Models\User::REGISTERABLE_ROLES as $roleValue)
+                        <option value="{{ $roleValue }}" @selected(old('role', \App\Models\User::ROLE_TRAVELER) === $roleValue)>{{ \App\Models\User::ROLE_LABELS[$roleValue] ? __(\App\Models\User::ROLE_LABELS[$roleValue]) : ucfirst($roleValue) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <p class="th-help">{{ __('Travelers explore places and message local people. Local people share places and guides for travelers.') }}</p>
+            <x-input-error :messages="$errors->get('role')" class="mt-2" />
         </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="glass-btn-primary th-btn th-btn-primary th-btn-lg th-btn-block">
+            <i class="bi bi-person-plus" aria-hidden="true"></i>{{ __('Register') }}
+        </button>
     </form>
+    <p class="th-form-foot">{{ __('Already registered?') }} <a class="th-link" href="{{ route('login') }}">{{ __('Log in') }}</a></p>
 </x-guest-layout>

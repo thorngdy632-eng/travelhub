@@ -14,6 +14,10 @@ class EmailVerificationPromptController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse|View
     {
+        if (! $request->user()->hasVerifiedEmail() && config('travel.auto_verify_email')) {
+            $request->user()->markEmailAsVerified();
+        }
+
         return $request->user()->hasVerifiedEmail()
                     ? redirect()->intended(route('dashboard', absolute: false))
                     : view('auth.verify-email');

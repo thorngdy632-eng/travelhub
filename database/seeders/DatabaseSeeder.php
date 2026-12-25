@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Seeders;
 
 use App\Enums\FuelType;
@@ -27,6 +28,15 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Traveler',
                 'email' => 'traveler@travelhub.test',
                 'password' => Hash::make(config('travel.demo_traveler_password')),
+                'role' => User::ROLE_TRAVELER,
+            ]);
+        }
+        if (! User::where('email', 'local@travelhub.test')->exists()) {
+            User::factory()->create([
+                'name' => 'Local Guide',
+                'email' => 'local@travelhub.test',
+                'password' => Hash::make(config('travel.demo_local_password')),
+                'role' => User::ROLE_LOCAL,
             ]);
         }
 

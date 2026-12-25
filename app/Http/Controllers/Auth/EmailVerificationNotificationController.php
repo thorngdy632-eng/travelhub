@@ -13,6 +13,10 @@ class EmailVerificationNotificationController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if (! $request->user()->hasVerifiedEmail() && config('travel.auto_verify_email')) {
+            $request->user()->markEmailAsVerified();
+        }
+
         if ($request->user()->hasVerifiedEmail()) {
             return redirect()->intended(route('dashboard', absolute: false));
         }

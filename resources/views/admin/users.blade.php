@@ -1,38 +1,73 @@
 @extends('layouts.travel')
 @section('content')
-<h1 class="h4 mb-3">{{ __('Users') }}</h1>
-<div class="table-responsive">
-    <table class="table bg-white align-middle">
-        <thead>
-            <tr><th>{{ __('Name') }}</th><th>{{ __('Email') }}</th><th>{{ __('Role') }}</th><th></th></tr>
-        </thead>
-        <tbody>
-            @forelse ($users as $u)
-            <tr>
-                <td>{{ $u->name }}</td>
-                <td>{{ $u->email }}</td>
-                <td>{{ __($u->role === 'admin' ? 'Admin' : 'Traveler') }}</td>
-                <td class="text-end">
-                    @can('update', $u)
-                    <form class="d-inline" method="POST" action="{{ route('admin.users.update', $u) }}">
-                        @csrf
-                        @method('PUT')
-                        <input type="hidden" name="role" value="{{ $u->role === 'admin' ? 'traveler' : 'admin' }}">
-                        <button class="btn btn-sm btn-outline-primary">{{ __('Make :role', ['role' => __($u->role === 'admin' ? 'Traveler' : 'Admin')]) }}</button>
-                    </form>
-                    <form class="d-inline" method="POST" action="{{ route('admin.users.destroy', $u) }}" onsubmit='return confirm(@js(__('Delete this user?')))'>
-                        @csrf
-                        @method('DELETE')
-                        <button class="btn btn-sm btn-outline-danger">{{ __('Delete') }}</button>
-                    </form>
-                    @endcan
-                </td>
-            </tr>
-            @empty
-            <tr><td colspan="4">{{ __('No users found.') }}</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+<div class="th-page-head">
+    <div>
+        <span class="th-eyebrow"><i class="bi bi-people" aria-hidden="true"></i>{{ __('Admin panel') }}</span>
+        <h1 class="th-page-title">{{ __('Users') }}</h1>
+    </div>
 </div>
-{{ $users->links('pagination::bootstrap-5') }}
+
+<div class="glass-card th-card th-users-card">
+    <div class="table-responsive">
+        <table class="table th-table align-middle">
+            <thead>
+                <tr>
+                    <th>{{ __('Name') }}</th>
+                    <th>{{ __('Email') }}</th>
+                    <th>{{ __('Role') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($users as $u)
+                    <tr>
+                        <td>
+                            <div class="th-user-cell">
+                                <span class="th-user-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
+                                <strong>{{ $u->name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ $u->email }}</td>
+                        <td>
+                            <span class="glass-pill th-badge {{ $u->role === 'admin' ? '' : 'th-badge-success' }}">{{ $u->roleLabel() }}</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @can('update', $u)
+                                <form class="d-inline-flex align-items-center gap-1" method="POST" action="{{ route('admin.users.update', $u) }}">
+                                    @csrf
+                                    @method('PUT')
+                                    <select name="role" class="glass-input th-input th-input-sm" style="width:auto;min-height:34px;padding:6px 30px 6px 9px;font-size:0.78rem" aria-label="{{ __('Role') }}">
+                                        @foreach (\App\Models\User::roleOptions() as $value => $label)
+                                            <option value="{{ $value }}" @selected($u->role === $value)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="th-btn th-btn-sm th-btn-outline">
+                                        <i class="bi bi-person-gear" aria-hidden="true"></i>{{ __('Update') }}
+                                    </button>
+                                </form>
+                                <form class="d-inline" method="POST" action="{{ route('admin.users.destroy', $u) }}" data-confirm="{{ __('Delete this user?') }}" onsubmit="return confirm(this.dataset.confirm)">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="th-btn th-btn-sm th-btn-danger">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>{{ __('Delete') }}
+                                    </button>
+                                </form>
+                            @endcan
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4">
+                            <div class="th-empty">
+                                <i class="bi bi-people" aria-hidden="true"></i>
+                                <p>{{ __('No users found.') }}</p>
+                            </div>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="mt-3">{{ $users->links('pagination::bootstrap-5') }}</div>
 @endsection

@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Enums\FuelType;
 use App\Models\FuelPrice;
+use App\Models\Message;
 use App\Models\Place;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AuthorizationTest extends TestCase
@@ -20,9 +22,53 @@ class AuthorizationTest extends TestCase
 
     public function test_guests_are_redirected_to_login_from_management_pages(): void
     {
+        $this->get('/admin')->assertRedirect('/login');
+        $this->get('/admin/messages')->assertRedirect('/login');
         $this->get('/admin/users')->assertRedirect('/login');
         $this->get('/places/create')->assertRedirect('/login');
         $this->get('/fuel/create')->assertRedirect('/login');
+    }
+
+    public function test_only_admins_can_access_admin_control_center_and_moderation(): void
+    {
+        $admin = $this->user('admin');
+        $alice = $this->user();
+        $bob = $this->user();
+
+        $message = Message::create([
+            'sender_id' => $alice->id,
+            'receiver_id' => $bob->id,
+            'message' => 'Needle in moderation queue',
+        ]);
+
+        $this->actingAs($alice)->get('/admin')->assertForbidden();
+        $this->actingAs($alice)->get('/admin/messages')->assertForbidden();
+        $this->actingAs($alice)->get('/profile')->assertOk()->assertDontSee('Admin control center');
+
+        $this->actingAs($admin)->get('/profile')->assertOk()->assertSee('Admin control center');
+        $this->actingAs($admin)->get('/admin')
+            ->assertOk()
+            ->assertSee('System overview')
+            ->assertSee('Total users')
+            ->assertSee('Admin tools')
+            ->assertSee('Message moderation')
+            ->assertSee('Needle in moderation queue');
+
+        $this->actingAs($admin)->get('/admin/messages')
+            ->assertOk()
+            ->assertSee('Message moderation')
+            ->assertSee('Needle in moderation queue')
+            ->assertSee($alice->name)
+            ->assertSee($bob->name);
+
+        $this->actingAs($admin)->get('/admin/messages?q=Needle')
+            ->assertOk()
+            ->assertSee('Needle in moderation queue');
+
+        $this->actingAs($admin)->from('/admin/messages')
+            ->delete("/chat/messages/{$message->id}")
+            ->assertRedirect('/admin/messages');
+        $this->assertDatabaseMissing('messages', ['id' => $message->id]);
     }
 
     public function test_only_admins_can_manage_users(): void
@@ -57,6 +103,15 @@ class AuthorizationTest extends TestCase
 
     public function test_only_admins_can_manage_places(): void
     {
+        Http::fake([
+            'api.openweathermap.org/*' => Http::response([
+                'name' => 'Phnom Penh',
+                'main' => ['temp' => 30, 'humidity' => 60],
+                'wind' => ['speed' => 2],
+                'weather' => [['icon' => '01d', 'description' => 'clear sky']],
+            ]),
+        ]);
+
         $admin = $this->user('admin');
         $traveler = $this->user();
 
@@ -72,7 +127,6 @@ class AuthorizationTest extends TestCase
             'name' => 'Riverside Hotel',
             'province' => 'Phnom Penh',
             'description' => 'Near the river',
-            'price_usd' => 45.50,
         ];
 
         $this->actingAs($traveler)->get('/places')->assertOk();

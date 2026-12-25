@@ -7,7 +7,9 @@ This guide takes the Laravel 12 TravelHub application from a local checkout to a
 3. Real-time chat over WebSockets with Laravel Reverb
 4. Localization in English, Khmer, French and Chinese (including Khmer fonts and the `App\Support\Khmer` helper)
 5. Free weather (OpenWeatherMap), currency conversion (open.er-api.com) and fuel price trends
-6. Places, favorites, profile photos and the dashboard widgets
+6. Places with photo uploads, address/Plus Code auto-geocoding, favorites, profile photos and dashboard widgets
+7. Admin Control Center (`/admin`) and Message Moderation (`/admin/messages`) with full superuser permissions
+8. Motorbike/car fuel estimates, live notification bell with read-clearing, and phone-responsive layouts
 
 A VPS (Ubuntu + Nginx + PHP-FPM + MySQL + Supervisor) is the recommended target because Reverb needs a long-running process. Shared cPanel hosting also works, with a limitation explained in section 5.
 
@@ -18,16 +20,16 @@ A VPS (Ubuntu + Nginx + PHP-FPM + MySQL + Supervisor) is the recommended target 
 | Component | Requirement |
 | --- | --- |
 | PHP | 8.2 or newer (8.2 / 8.3 recommended), `memory_limit` 256M+ |
-| PHP extensions | `ctype`, `curl`, `dom`, `fileinfo`, `gd`, `mbstring`, `openssl`, `pdo_mysql`, `session`, `tokenizer`, `xml`, `xmlwriter`; `intl` and `zip` recommended |
+| PHP extensions | `ctype`, `curl`, `dom`, `fileinfo`, `mbstring`, `openssl`, `pdo_mysql`, `session`, `tokenizer`, `xml`, `xmlwriter`; `intl` and `zip` recommended |
 | Composer | 2.x |
 | Node.js | 20.19+ or 22.12+ (required by Vite 7), npm included. Only needed to build front-end assets |
 | Database | MySQL 8 or MariaDB 10.6+ with `utf8mb4` / `utf8mb4_unicode_ci` (the Laravel default) |
 | Web server | Nginx (sample in `deploy/nginx.conf.example`) or Apache/LiteSpeed with `mod_rewrite` |
 | Process control | Supervisor or systemd for Reverb (and optionally the queue worker) |
-| Network | Outbound HTTPS for OpenWeatherMap, open.er-api.com, SMTP and package installs |
+| Network | Outbound HTTPS for OpenWeatherMap, open.er-api.com, OpenStreetMap Nominatim geocoding, SMTP and package installs. Visitors' browsers load Bootstrap, Bootstrap Icons, Google Fonts and Chart.js from public CDNs |
 | TLS | HTTPS certificate (Let's Encrypt / Certbot or host AutoSSL) |
 
-> `ext-gd` is a hard Composer requirement of `simplesoftwareio/simple-qrcode` used for the 2FA QR code. The QR is rendered as inline SVG, but `composer install` and `composer check-platform-reqs` still require `gd` to be enabled. Confirm on the server with `php -m | grep -i gd` and `composer check-platform-reqs`.
+> The 2FA QR code is rendered as inline SVG by `bacon/bacon-qr-code` using PHP's `xmlwriter` extension; `gd` is not required. Confirm on the server with `php -m | grep -i xmlwriter` and `composer check-platform-reqs`.
 
 ### Non-negotiable rules
 
@@ -37,12 +39,13 @@ A VPS (Ubuntu + Nginx + PHP-FPM + MySQL + Supervisor) is the recommended target 
 - **Keep the production `APP_KEY` stable.** 2FA secrets and recovery codes are encrypted with it; changing `APP_KEY` locks every enrolled user out of their authenticator setup.
 - **Vite variables are baked into the JavaScript at build time.** Set the production `VITE_REVERB_*` values before `npm run build`, or rebuild after changing them. Changing them in `.env` alone does nothing until a rebuild.
 - After editing `.env` on the server, rebuild caches: `php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache`.
+- Run `php artisan travelhub:preflight` on the server after configuring `.env`, building assets and running migrations. It checks environment/security settings, PHP extensions, database tables, writable storage, the storage link, built Vite assets (including whether the Reverb key and WebSocket host were baked in correctly), mail and Reverb credentials. Fix every `FAIL` before opening the site.
 
 ---
 
 ## 2. Production `.env`
 
-Create `.env` from `.env.example` and set these values (replace placeholders):
+Start from the production template `deploy/env.production.example` (copy it to `.env` in the project root) and replace the placeholders. The effective values are:
 
 ```dotenv
 APP_NAME="TravelHub Cambodia"
@@ -117,8 +120,16 @@ VITE_REVERB_SCHEME=https
 # Free OpenWeatherMap key: https://home.openweathermap.org/api_keys
 OPENWEATHER_KEY=your-openweather-api-key
 
+# Fuel estimates in litres per 100 km (defaults: 2.5 motorbike / 6.5 car)
+TRAVEL_MOTORBIKE_FUEL_L_PER_100KM=2.5
+TRAVEL_CAR_FUEL_L_PER_100KM=6.5
+
+# OpenStreetMap Nominatim User-Agent (must include real contact info)
+GEOCODING_USER_AGENT="TravelHub Cambodia (admin@travelhub.example.com)"
+
 # Only used when `php artisan db:seed` creates the demo accounts on a NEW database
 DEMO_ADMIN_PASSWORD=set-a-strong-password-before-seeding
+DEMO_LOCAL_PASSWORD=set-a-strong-password-before-seeding
 DEMO_TRAVELER_PASSWORD=set-a-strong-password-before-seeding
 ```
 
@@ -150,7 +161,7 @@ Commands below assume Ubuntu 24.04 with PHP 8.3; on Ubuntu 22.04 use `php8.2-*` 
 sudo apt update
 sudo apt install -y nginx mysql-server supervisor certbot python3-certbot-nginx \
   php8.3-fpm php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml php8.3-curl \
-  php8.3-gd php8.3-zip php8.3-intl
+  php8.3-zip php8.3-intl
 # Composer: https://getcomposer.org/download/
 # Node.js 22 LTS: https://nodejs.org/en/download (or NodeSource)
 ```
@@ -188,10 +199,15 @@ nano .env                      # paste the production values from section 2
 php artisan key:generate --force
 
 npm ci                         # use `npm ci --include=dev` if NODE_ENV=production is set
-npm run build                  # bakes the VITE_REVERB_* values into public/build
+npm run build                  # bakes the VITE_REVERB_* values from .env into public/build
 ```
 
-Verify `public/build/manifest.json` and `public/build/assets/` exist. If you change any `VITE_*` value later, run `npm run build` again.
+Verify `public/build/manifest.json` and `public/build/assets/` exist. If you change any `VITE_*` value later, run `npm run build` again. When building on a different machine whose `.env` still points to localhost, use the helper instead so the production WebSocket settings are baked in:
+
+```bash
+npm ci
+npm run build:hosting -- --domain=travelhub.example.com --key=<REVERB_APP_KEY> --port=443 --scheme=https
+```
 
 ### 3.4 Migrate without destroying data
 
@@ -203,13 +219,13 @@ php artisan migrate --force
 ```
 
 - **Existing database with live data:** run only `php artisan migrate --force`. Do not seed and never use `migrate:fresh` / `db:wipe`.
-- **Brand-new empty database:** set strong `DEMO_ADMIN_PASSWORD` and `DEMO_TRAVELER_PASSWORD` in `.env` before seeding, then run:
+- **Brand-new empty database:** set strong `DEMO_ADMIN_PASSWORD`, `DEMO_LOCAL_PASSWORD` and `DEMO_TRAVELER_PASSWORD` in `.env` before seeding, then run:
 
 ```bash
 php artisan db:seed --force
 ```
 
-This creates the demo admin/traveler accounts, 25 provinces, places and the 3,000 sample fuel price rows (25 provinces x 4 fuel types x 30 days). Passwords come from `DEMO_ADMIN_PASSWORD` / `DEMO_TRAVELER_PASSWORD`; if unset the development defaults (`admin@123` / `password`) are used. Change the admin password after first login if you used a demo password.
+This creates the demo admin/local person/traveler accounts, 25 provinces, places and the 3,000 sample fuel price rows (25 provinces x 4 fuel types x 30 days). Passwords come from `DEMO_ADMIN_PASSWORD` / `DEMO_LOCAL_PASSWORD` / `DEMO_TRAVELER_PASSWORD`; if unset the development defaults (`admin@123` / `password` / `password`) are used. Change the demo passwords after first login if you used default values.
 
 ### 3.5 Storage link and caches
 
@@ -219,9 +235,10 @@ php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+php artisan travelhub:preflight
 ```
 
-The storage link makes profile photos under `storage/app/public/avatars` available at `/storage/avatars/...`.
+The storage link makes profile photos under `storage/app/public/avatars` available at `/storage/avatars/...`. Fix any `FAIL` reported by the preflight check, then run `php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache` again if you changed `.env` or rebuilt assets.
 
 ### 3.6 Nginx and HTTPS
 
@@ -306,6 +323,9 @@ Run this smoke checklist on the live HTTPS URL (use two browsers or a normal + p
 | 8 | Fuel prices and trends | Open `/fuel`; change province and fuel type filters | Latest price cards, daily change, 30-day high/low/average and weekly/monthly trend charts render; 3,000 rows seeded on a new install; existing live rows remain after in-place migration |
 | 9 | Profile, photos, places | Update profile at `/profile`, upload a photo, open `/places`, favorite a place, view emergency contacts | Photo uploads and is visible through `/storage/...`; favorites and places work |
 | 10 | Health and tests | `curl -I https://travelhub.example.com/up`; on the server run `php artisan test --compact` | `/up` returns 200; test suite passes (tests use in-memory SQLite and never touch the live MySQL data) |
+| 11 | Admin control center and moderation | Log in as admin, open `/admin`, `/admin/messages`, edit/delete another user’s message | Stats/tools render; search/filter/delete works; admin sees Edit/Delete on other users’ messages |
+| 12 | Places: address, Plus Code and photo | Add a place with address `HWHH+QH Serei Saophoan`, upload a photo | Coordinates auto-fill to `13.579438, 102.928938`; photo loads from `/storage/places/...` |
+| 13 | Fuel modes and notifications | Open `/places`; send a message from another account while on `/dashboard`; open the chat | Both Motorbike and Car estimates show; bell badge appears live, clears after viewing chat, and returns on the next message |
 
 If you check the dashboard while logged in as the seeded admin, the dashboard also shows weather, exchange rates and fuel summaries.
 
@@ -317,7 +337,7 @@ Shared hosting works for everything except a reliable Reverb daemon, which most 
 
 ### 5.1 Setup
 
-1. In cPanel **MultiPHP Manager**, select PHP 8.2 or newer for the domain. In **Select PHP Version / Extensions**, enable `gd`, `pdo_mysql`, `mbstring`, `openssl`, `curl`, `fileinfo`, `xml`, `dom`, `session`, `ctype`, `tokenizer` and preferably `intl` and `zip`.
+1. In cPanel **MultiPHP Manager**, select PHP 8.2 or newer for the domain. In **Select PHP Version / Extensions**, enable `pdo_mysql`, `mbstring`, `openssl`, `curl`, `fileinfo`, `xml`, `xmlwriter`, `dom`, `session`, `ctype`, `tokenizer` and preferably `intl` and `zip`. (`gd` is not needed.)
 2. Upload the project **outside** `public_html`, e.g. `/home/USER/travelhub` (exclude local `.env`, `node_modules`, `public/build`, `public/storage`). Never place `.env` inside `public_html`.
 3. In cPanel **Domains**, set the domain/subdomain **Document Root** to `/home/USER/travelhub/public`. This is the recommended and safest setup.
    - If the host does not let you change the document root, keep the app in `/home/USER/travelhub` and make `public_html` point to the `public` folder (symlink) or ask the host to set the docroot. Do not upload the whole Laravel project into `public_html`.
@@ -340,6 +360,7 @@ php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+php artisan travelhub:preflight
 ```
 
 5. HTTPS: enable AutoSSL / Let's Encrypt in cPanel and force HTTPS redirect. Set `APP_URL=https://...` and `SESSION_SECURE_COOKIE=true`.
@@ -350,19 +371,13 @@ php artisan view:cache
 - **Build assets locally and upload `public/build`:**
 
   ```powershell
-  # PowerShell example - set the PUBLIC production values first
-  $env:VITE_APP_NAME = "TravelHub Cambodia"
-  $env:VITE_REVERB_APP_KEY = "same value as REVERB_APP_KEY on the server"
-  $env:VITE_REVERB_HOST = "travelhub.example.com"
-  $env:VITE_REVERB_PORT = "443"
-  $env:VITE_REVERB_SCHEME = "https"
   npm ci
-  npm run build
+  npm run build:hosting -- --domain=travelhub.example.com --key=<REVERB_APP_KEY> --port=443 --scheme=https
   ```
 
-  Upload the whole `public/build` folder (including `manifest.json` and `assets/`) to the server. `env` values present when Vite runs take priority over `.env` values, so the production WebSocket URL is baked in. Do not upload `node_modules`.
-- **Dependency folder:** if the host has no Composer, run `composer install --no-dev --optimize-autoloader` on a machine matching the server PHP version, then upload the `vendor` folder. (On the current Windows dev machine `ext-gd` is not enabled, so either enable it in `php.ini` or add `--ignore-platform-req=ext-gd` for the local build; the Linux host still needs `gd` enabled for the platform check.)
-- **Running artisan without Terminal:** add a temporary cPanel **Cron Job** (every 5 minutes) such as `cd /home/USER/travelhub && /usr/local/bin/php artisan migrate --force >> storage/logs/deploy.log 2>&1`, wait for it to run once, then remove it. Use the actual PHP binary path from cPanel's PHP Selector. Do the same for `config:cache`, `route:cache`, `view:cache` and `storage:link`. Check `storage/logs/deploy.log` and `storage/logs/laravel.log` for results.
+  Use the same `REVERB_APP_KEY` as on the server; the helper bakes the public domain, port and scheme into `public/build` even though your local `.env` points to localhost. Upload the whole `public/build` folder (including `manifest.json` and `assets/`) to the server. Do not upload `node_modules`. On Linux/macOS the same helper works with `npm run build:hosting -- --domain=... --key=...`.
+- **Dependency folder:** if the host has no Composer, run `composer install --no-dev --optimize-autoloader` on a machine matching the server PHP version (PHP 8.2+ with the extensions listed in section 1), then upload the `vendor` folder. Confirm with `composer check-platform-reqs` on the server.
+- **Running artisan without Terminal:** add a temporary cPanel **Cron Job** (every 5 minutes) such as `cd /home/USER/travelhub && /usr/local/bin/php artisan migrate --force >> storage/logs/deploy.log 2>&1`, wait for it to run once, then remove it. Use the actual PHP binary path from cPanel's PHP Selector. Do the same for `config:cache`, `route:cache`, `view:cache`, `storage:link` and `travelhub:preflight` (its table is written to `storage/logs/deploy.log`). Check `storage/logs/deploy.log` and `storage/logs/laravel.log` for results.
 
 ### 5.3 Reverb on shared hosting
 
@@ -398,15 +413,16 @@ php artisan tinker --execute="Mail::raw('TravelHub mail test', fn (\$m) => \$m->
 
 ### Two-factor authentication
 
-- Uses `pragmarx/google2fa` + `simplesoftwareio/simple-qrcode`; QR codes are generated as inline SVG on `/2fa`.
-- `gd` must be installed for Composer; no external 2FA service or key is needed.
+- Uses `pragmarx/google2fa` + `bacon/bacon-qr-code`; QR codes are generated as inline SVG on `/2fa`.
+- No `gd` extension, external 2FA service or key is needed (`xmlwriter`/`xml` must be enabled).
 - Secrets and recovery codes are encrypted with `APP_KEY`; keep `APP_KEY` unchanged and back it up securely.
 - OTP replay protection uses the cache store; with `CACHE_STORE=database` the `cache` table is created by `php artisan migrate --force`.
 
 ### Reverb WebSocket chat
 
 - Server `.env` internal: `REVERB_HOST=127.0.0.1`, `REVERB_PORT=8080`, `REVERB_SCHEME=http`, `REVERB_SERVER_HOST=127.0.0.1`, `REVERB_SERVER_PORT=8080`.
-- Browser build-time: `VITE_REVERB_APP_KEY` (same as `REVERB_APP_KEY`), `VITE_REVERB_HOST=travelhub.example.com`, `VITE_REVERB_PORT=443`, `VITE_REVERB_SCHEME=https`, then `npm run build`.
+- Browser build-time: `VITE_REVERB_APP_KEY` (same as `REVERB_APP_KEY`), `VITE_REVERB_HOST=travelhub.example.com`, `VITE_REVERB_PORT=443`, `VITE_REVERB_SCHEME=https`, then `npm run build` on the server or `npm run build:hosting -- --domain=travelhub.example.com --key=<REVERB_APP_KEY>` locally.
+- Run `php artisan travelhub:preflight` after building: it verifies the built JS contains `REVERB_APP_KEY` and that the WebSocket host matches `APP_URL`.
 - Nginx: `location /app` proxies WebSocket upgrades to `http://127.0.0.1:8080` (see `deploy/nginx.conf.example`).
 - Supervisor: `php artisan reverb:start --host=127.0.0.1 --port=8080` (see `deploy/supervisor.conf.example`).
 - `REVERB_APP_ID`, `REVERB_APP_KEY` and `REVERB_APP_SECRET` must match between `.env` and the Reverb process (the process reads the same `.env`). After rotating any of them, rebuild config cache, restart Reverb, and re-run `npm run build` for the public key.
@@ -418,12 +434,16 @@ php artisan tinker --execute="Mail::raw('TravelHub mail test', fn (\$m) => \$m->
 - Khmer font families (`Kantumruy Pro`, `Noto Sans Khmer`) load from Google Fonts in the layouts, with system fallbacks; clients need access to `fonts.googleapis.com` for the exact typeface.
 - `App\Support\Khmer` provides Khmer digit conversion, riel formatting and Khmer dates (`Khmer::number()`, `Khmer::riel()`, `Khmer::date()`), covered by `tests/Unit/KhmerTest.php`. You can use it in Blade when displaying Khmer numerics/currency.
 
-### Weather, currency and fuel
+### Weather, currency, geocoding and fuel
 
 - Weather: create a free key at <https://home.openweathermap.org/api_keys>, set `OPENWEATHER_KEY`, rebuild config cache. A new key can take up to a couple of hours to activate. Results are cached for 10 minutes; only successful responses are cached and errors are logged without exposing the key.
 - Currency: no key required; fetches `open.er-api.com` and caches for 1 hour; needs outbound HTTPS (`curl` + `openssl`).
-- Fuel: stored in MySQL (`provinces`, `fuel_prices`), charts use local data. Sample data is generated only by `php artisan db:seed --force` on a new database.
-- If the server blocks outbound HTTPS, weather and currency show their graceful fallback messages until outbound access is allowed.
+- Fuel: stored in MySQL (`provinces`, `fuel_prices`), charts use local data. Sample data is generated only by `php artisan db:seed --force` on a new database. Both Motorbike (`TRAVEL_MOTORBIKE_FUEL_L_PER_100KM`, default 2.5) and Car (`TRAVEL_CAR_FUEL_L_PER_100KM`, default 6.5) estimates are shown together; the legacy `TRAVEL_FUEL_L_PER_100KM` is still accepted as the motorbike fallback.
+- Geocoding: place address lookup uses OpenStreetMap Nominatim over HTTPS (`nominatim.openstreetmap.org`). Set `GEOCODING_USER_AGENT` to a real contact email/URL as required by Nominatim's usage policy. Results are cached for 30 days; if the API is blocked, full Plus Codes and manual coordinates/current location still work and users see a friendly message.
+- Place photos: uploaded to `storage/app/public/places` (JPG/PNG/WebP up to 4 MB). Run `php artisan storage:link` and keep `storage/app/public` writable. Seeded place images live in `public/images/places`.
+- Admin tools: `/admin` shows system statistics/tools and `/admin/messages` provides moderation across all conversations; admin can edit/delete any message and manage all users, places and fuel prices. These routes are protected by `UserPolicy` and `MessagePolicy` admin checks.
+- Notifications: unread message notifications are stored in the `notifications` table and update live through Reverb/Echo; opening a conversation marks matching notifications read so the bell badge clears until a new message arrives. Run the migration cleanup and keep Reverb/Supervisor running for live updates.
+- If the server blocks outbound HTTPS, weather, currency and street-address geocoding show their graceful fallback messages until outbound access is allowed.
 
 ---
 
@@ -431,12 +451,13 @@ php artisan tinker --execute="Mail::raw('TravelHub mail test', fn (\$m) => \$m->
 
 | Symptom | Check / fix |
 | --- | --- |
+| Not sure what is misconfigured | Run `php artisan travelhub:preflight` on the server; fix every `FAIL` (env, extensions, database, storage, built assets, Reverb, mail) |
 | 500 error after deploy | `tail -n 100 storage/logs/laravel.log`; verify `.env` permissions/values, `APP_KEY`, PHP version/extensions; check `storage` and `bootstrap/cache` writable by the web server user |
 | Blank page or "Vite manifest not found" | Run `npm ci && npm run build`; make sure `public/build/manifest.json` is uploaded; clear config/view caches |
-| CSS/JS works on localhost but not on the domain | The JS was built with local `VITE_REVERB_HOST=localhost`; set the public domain/443/https and run `npm run build` again |
+| CSS/JS works on localhost but not on the domain | The JS was built with local `VITE_REVERB_HOST=localhost`; set the public domain/443/https and run `npm run build` again (or `npm run build:hosting -- --domain=... --key=...` locally); `travelhub:preflight` detects this |
 | 419 Page Expired | Run migrations (sessions table), check `APP_URL`, `SESSION_DOMAIN=null`, and `SESSION_SECURE_COOKIE=true` only on HTTPS; clear browser cookies and config cache |
 | SMTP 535 BadCredentials | Use a Gmail App Password (not the account password), `MAIL_USERNAME` = `MAIL_FROM_ADDRESS`, rebuild config cache |
-| 2FA QR area is empty | Enable PHP `gd`, run `composer check-platform-reqs`, confirm `composer install --no-dev --optimize-autoloader` completed on the server |
+| 2FA QR area is empty | Confirm PHP `xmlwriter`/`xml` are enabled (`php -m`), run `composer check-platform-reqs` and `composer install --no-dev --optimize-autoloader` on the server; clear view/config cache |
 | 2FA codes stopped working | `APP_KEY` was changed; restore the previous `APP_KEY` or have users disable/re-enroll (disable requires password) |
 | Chat messages do not appear live | `sudo supervisorctl status`; `curl http://127.0.0.1:8080/up`; Nginx `/app` proxy config and `nginx -t`; browser console check for `wss://your-domain/app/...`; verify production `VITE_REVERB_*` were used for `npm run build`; check `storage/logs/laravel.log` and `storage/logs/reverb.log` |
 | Chat works but shows everyone Offline | Same Reverb/Vite checks as above; Echo does not boot when the Vite key was baked empty |
@@ -461,6 +482,7 @@ php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+php artisan travelhub:preflight
 sudo supervisorctl restart travelhub-reverb travelhub-queue
 sudo systemctl reload php8.3-fpm
 php artisan up
@@ -468,6 +490,7 @@ php artisan up
 
 ## 9. Security checklist
 
+- [ ] `php artisan travelhub:preflight` reports 0 failures
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`
 - [ ] Document root points to `public/`; `.env` is not web-accessible (`https://domain/.env` must 404)
 - [ ] Strong database password and changed demo account passwords (or strong `DEMO_*` values set before first seed)
@@ -478,3 +501,24 @@ php artisan up
 - [ ] `OPENWEATHER_KEY` kept only in `.env`
 - [ ] Regular database and `.env` backups stored off-server; one-time installer scripts removed from the project
 - [ ] After any `.env` change: `php artisan optimize:clear` then rebuild caches
+
+---
+
+## 10. Quick hosting package
+
+Create a clean upload archive from the project root:
+
+```bash
+npm run package:hosting
+# smaller archive without vendor/ (if the server runs Composer):
+npm run package:hosting -- --no-vendor
+```
+
+This writes `travelhub-hosting.zip` containing the application, `vendor/`, `public/build`, `deploy/` templates and `DEPLOYMENT.md`, while excluding `.env`, local logs/caches, `node_modules`, tests and `public/storage`. Upload and extract it **outside** `public_html`, point the domain document root to `public/`, then:
+
+1. Copy `deploy/env.production.example` to `.env` and fill in production DB, HTTPS domain, mail, Reverb and OpenWeather/geocoding values.
+2. Rebuild front-end assets for your live domain if Reverb is used: run `npm ci && npm run build` on the server, or locally run `npm run build:hosting -- --domain=your-domain.com --key=<REVERB_APP_KEY> --port=443 --scheme=https` and upload `public/build`.
+3. Run `php artisan key:generate --force` (only for a new app key), `php artisan migrate --force` (**never** `migrate:fresh` on live data), `php artisan storage:link`, then `php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache`.
+4. Run `php artisan travelhub:preflight` and fix every `FAIL` before going live. For an empty database only, run `php artisan db:seed --force` after setting strong `DEMO_*` passwords.
+
+For cPanel/shared hosting, see section 5; if Node is unavailable on the host, build `public/build` locally with `build:hosting` and upload that folder.

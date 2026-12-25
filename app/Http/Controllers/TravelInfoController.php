@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Services\ExchangeRateService;
@@ -9,9 +10,27 @@ class TravelInfoController extends Controller
 {
     public function weather(Request $request, WeatherService $service)
     {
-        $city = $request->validate(['city' => ['nullable', 'string', 'max:80']])['city'] ?? config('travel.city');
+        $input = $request->validate([
+            'city' => ['nullable', 'string', 'max:80'],
+            'from' => ['nullable', 'integer', 'min:0', 'max:23'],
+            'to' => ['nullable', 'integer', 'min:0', 'max:23'],
+        ]);
 
-        return view('weather', ['city' => $city, 'weather' => $service->current($city)]);
+        $city = $service->resolveCityName($input['city'] ?? config('travel.city'));
+        $from = (int) ($input['from'] ?? 6);
+        $to = (int) ($input['to'] ?? 22);
+        if ($from > $to) {
+            [$from, $to] = [$to, $from];
+        }
+
+        return view('weather', [
+            'city' => $city,
+            'from' => $from,
+            'to' => $to,
+            'places' => config('travel.weather_places', []),
+            'weather' => $service->current($city),
+            'hourly' => $service->hourly($city, $from, $to),
+        ]);
     }
 
     public function currency(Request $request, ExchangeRateService $service)

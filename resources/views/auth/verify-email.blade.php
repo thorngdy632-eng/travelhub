@@ -1,31 +1,23 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+    <div class="th-form-head">
+        <span class="th-form-badge"><i class="bi bi-envelope-check" aria-hidden="true"></i>{{ __('Email') }}</span>
+        <h1 class="th-form-title">{{ __('Verify Your Email') }}</h1>
+        <p class="th-form-sub">{{ __("We've sent a verification link to") }} <strong>{{ auth()->user()->email }}</strong></p>
     </div>
-
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+        <div class="th-alert th-alert-success" role="status">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <span>{{ __('A new verification link has been sent to the email address you provided during registration.') }}</span>
         </div>
     @endif
-
-    <div class="mt-4 flex items-center justify-between">
-        <form method="POST" action="{{ route('verification.send') }}">
-            @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
-        </form>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-
-            <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                {{ __('Log Out') }}
-            </button>
-        </form>
-    </div>
+    <form method="POST" action="{{ route('verification.send') }}">
+        @csrf
+        <button type="submit" class="glass-btn-primary th-btn th-btn-primary th-btn-lg th-btn-block">
+            <i class="bi bi-send" aria-hidden="true"></i>{{ __('Resend Verification Email') }}
+        </button>
+    </form>
+    <form method="POST" action="{{ route('logout') }}" class="text-center mt-4">
+        @csrf
+        <button type="submit" class="th-link border-0 bg-transparent p-0"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>{{ __('Log Out') }}</button>
+    </form>
 </x-guest-layout>

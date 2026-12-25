@@ -1,13 +1,17 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TwoFactorCodeRequest;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use PragmaRX\Google2FA\Google2FA;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class TwoFactorController extends Controller
 {
@@ -20,7 +24,8 @@ class TwoFactorController extends Controller
                 $user->forceFill(['two_factor_secret' => encrypt($google->generateSecretKey())])->save();
             }
             $secret = decrypt($user->two_factor_secret);
-            $qr = QrCode::size(220)->generate($google->getQRCodeUrl(config('app.name'), $user->email, $secret));
+            $qr = (new Writer(new ImageRenderer(new RendererStyle(220, 0), new SvgImageBackEnd)))
+                ->writeString($google->getQRCodeUrl(config('app.name'), $user->email, $secret));
         }
 
         return view('auth.two-factor', ['mode' => 'settings', 'user' => $user, 'secret' => $secret, 'qr' => $qr]);

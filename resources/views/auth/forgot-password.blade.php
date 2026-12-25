@@ -1,25 +1,25 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+    <div class="th-form-head">
+        <span class="th-form-badge"><i class="bi bi-key" aria-hidden="true"></i>{{ __('Reset Password') }}</span>
+        <h1 class="th-form-title">{{ __('Forgot Password?') }}</h1>
+        <p class="th-form-sub">{{ __("No worries! We'll help you reset it.") }}</p>
     </div>
-
-    <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
-
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
+        <div class="th-field">
+            <label class="th-label" for="email">{{ __('Email') }}</label>
+            <div class="th-input-icon">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                <input id="email" class="glass-input th-input @error('email') is-invalid @enderror" type="email" name="email" value="{{ old('email') }}" required autofocus>
+            </div>
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="glass-btn-primary th-btn th-btn-primary th-btn-lg th-btn-block">
+            <i class="bi bi-envelope-arrow-up" aria-hidden="true"></i>{{ __('Email Password Reset Link') }}
+        </button>
     </form>
+    <p class="th-form-foot">
+        <a class="th-link" href="{{ route('login') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>{{ __('Back to Login') }}</a>
+    </p>
 </x-guest-layout>

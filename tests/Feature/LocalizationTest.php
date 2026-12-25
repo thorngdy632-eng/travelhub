@@ -14,6 +14,8 @@ class LocalizationTest extends TestCase
 
     private function fakeExternalApis(): void
     {
+        config(['travel.weather_key' => 'test-key']);
+
         Http::fake([
             'api.openweathermap.org/*' => Http::response([
                 'name' => 'Phnom Penh',
@@ -25,6 +27,12 @@ class LocalizationTest extends TestCase
                 'result' => 'success',
                 'time_last_update_unix' => 1790000000,
                 'rates' => ['USD' => 1, 'KHR' => 4000, 'THB' => 32.5, 'EUR' => 0.9, 'CNY' => 7.1],
+            ]),
+            'geocoding-api.open-meteo.com/*' => Http::response(['results' => []]),
+            'api.open-meteo.com/*' => Http::response([
+                'timezone' => 'Asia/Bangkok',
+                'current' => [],
+                'hourly' => ['time' => []],
             ]),
         ]);
     }
