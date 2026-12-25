@@ -468,6 +468,14 @@ php artisan tinker --execute="Mail::raw('TravelHub mail test', fn (\$m) => \$m->
 - Fuel: stored in MySQL (`provinces`, `fuel_prices`), charts use local data. Sample data is generated only by `php artisan db:seed --force` on a new database. Both Motorbike (`TRAVEL_MOTORBIKE_FUEL_L_PER_100KM`, default 2.5) and Car (`TRAVEL_CAR_FUEL_L_PER_100KM`, default 6.5) estimates are shown together; the legacy `TRAVEL_FUEL_L_PER_100KM` is still accepted as the motorbike fallback.
 - Geocoding: place address lookup uses OpenStreetMap Nominatim over HTTPS (`nominatim.openstreetmap.org`). Set `GEOCODING_USER_AGENT` to a real contact email/URL as required by Nominatim's usage policy. Results are cached for 30 days; if the API is blocked, full Plus Codes and manual coordinates/current location still work and users see a friendly message.
 - Place photos: uploaded to `storage/app/public/places` (JPG/PNG/WebP up to 4 MB). Run `php artisan storage:link` and keep `storage/app/public` writable. Seeded place images live in `public/images/places`.
+- Uploads and **413 Request Entity Too Large**: chat media can be up to 20 MB, place photos 4 MB and profile photos 2 MB. Nginx must allow at least `client_max_body_size 32m;` (the sample `deploy/nginx.conf.example` uses 32 MB) and PHP must have `upload_max_filesize >= 25M` and `post_max_size >= 32M`. For Docker, mount `deploy/php-uploads.ini` into the app container:
+  ```yaml
+  services:
+    app:
+      volumes:
+        - ./deploy/php-uploads.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro
+  ```
+  Then `docker compose up -d --force-recreate app` and verify with `docker compose exec app php -i | grep -E 'upload_max_filesize|post_max_size'`. If Nginx runs on the host, edit `/etc/nginx/sites-available/travelhub` and run `sudo nginx -t && sudo systemctl reload nginx`; if Nginx runs in Docker, edit its mounted config and reload/restart that container.
 - Admin tools: `/admin` shows system statistics/tools and `/admin/messages` provides moderation across all conversations; admin can edit/delete any message and manage all users, places and fuel prices. These routes are protected by `UserPolicy` and `MessagePolicy` admin checks.
 - Notifications: unread message notifications are stored in the `notifications` table and update live through Reverb/Echo; opening a conversation marks matching notifications read so the bell badge clears until a new message arrives. Run the migration cleanup and keep Reverb/Supervisor running for live updates.
 - If the server blocks outbound HTTPS, weather, currency and street-address geocoding show their graceful fallback messages until outbound access is allowed.
@@ -480,6 +488,7 @@ php artisan tinker --execute="Mail::raw('TravelHub mail test', fn (\$m) => \$m->
 | --- | --- |
 | Not sure what is misconfigured | Run `php artisan travelhub:preflight` on the server; fix every `FAIL` (env, extensions, database, storage, built assets, Reverb, mail) |
 | 500 error after deploy | `tail -n 100 storage/logs/laravel.log`; verify `.env` permissions/values, `APP_KEY`, PHP version/extensions; check `storage` and `bootstrap/cache` writable by the web server user |
+| 413 Request Entity Too Large (nginx) | Nginx rejected the upload before Laravel. In the Nginx `server` block set `client_max_body_size 32m;` (see `deploy/nginx.conf.example`), test/reload Nginx, and mount `deploy/php-uploads.ini` into Docker app at `/usr/local/etc/php/conf.d/zz-uploads.ini:ro` (or set `upload_max_filesize=25M` and `post_max_size=32M`), then recreate the app container. App limits: chat 20 MB, place photo 4 MB, profile photo 2 MB |
 | Blank page or "Vite manifest not found" | Run `npm ci && npm run build`; make sure `public/build/manifest.json` is uploaded; clear config/view caches |
 | CSS/JS works on localhost but not on the domain | The JS was built with local `VITE_REVERB_HOST=localhost`; set the public domain/443/https and run `npm run build` again (or `npm run build:hosting -- --domain=... --key=...` locally); `travelhub:preflight` detects this |
 | 419 Page Expired | Run migrations (sessions table), check `APP_URL`, `SESSION_DOMAIN=null`, and `SESSION_SECURE_COOKIE=true` only on HTTPS; clear browser cookies and config cache |

@@ -25,6 +25,7 @@ class HostingCheck extends Command
         $this->checkEnvironment();
         $this->checkDatabase();
         $this->checkStorage();
+        $this->checkUploadLimits();
         $this->checkFrontendAssets();
         $this->checkServices();
 
@@ -201,6 +202,35 @@ class HostingCheck extends Command
             'Remove before hosting: '.implode(', ', $installers),
             warningOnly: true,
         );
+    }
+
+    private function checkUploadLimits(): void
+    {
+        $upload = $this->iniBytes((string) ini_get('upload_max_filesize'));
+        $post = $this->iniBytes((string) ini_get('post_max_size'));
+        $uploadOk = $upload >= 20 * 1024 * 1024;
+        $postOk = $post >= 25 * 1024 * 1024;
+
+        $this->assert(
+            'PHP upload limits',
+            $uploadOk && $postOk,
+            'upload_max_filesize='.ini_get('upload_max_filesize').', post_max_size='.ini_get('post_max_size'),
+            'Too low for 20 MB chat uploads; mount deploy/php-uploads.ini so upload_max_filesize>=25M and post_max_size>=32M',
+        );
+    }
+
+    private function iniBytes(string $value): int
+    {
+        $value = trim($value);
+        $unit = strtolower(substr($value, -1));
+        $number = (int) $value;
+
+        return match ($unit) {
+            'g' => $number * 1024 * 1024 * 1024,
+            'm' => $number * 1024 * 1024,
+            'k' => $number * 1024,
+            default => $number,
+        };
     }
 
     private function checkFrontendAssets(): void

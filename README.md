@@ -96,5 +96,5 @@ See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the full production guide:
 | `resources/js/echo.js`, `resources/js/bootstrap.js` | Laravel Echo configuration for Reverb |
 | `public/images/places/` | Local seed place photos |
 | `database/seeders/DatabaseSeeder.php` | Provinces, places, demo users and 3,000 sample fuel price rows |
-| `deploy/` | Production env template, Nginx/Supervisor examples, hosting front-end build and `package-hosting.mjs` archive helper |
+| `deploy/` | Production env template, Nginx (32 MB upload limit)/Supervisor examples, `php-uploads.ini` for PHP/Docker upload limits, hosting front-end build and `package-hosting.mjs` archive helper |
 | `app/Console/Commands/HostingCheck.php` | `php artisan travelhub:preflight` production readiness check |
