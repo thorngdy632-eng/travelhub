@@ -381,5 +381,8 @@
     "Email verified.": "Email verified.",
     "Email delivery is unavailable, so your account was verified automatically.": "Email delivery is unavailable, so your account was verified automatically.",
     "Email delivery is not configured on this server. Contact an administrator or use the server console to reset your password.": "Email delivery is not configured on this server. Contact an administrator or use the server console to reset your password.",
-    "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.": "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator."
+    "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.": "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.",
+    "Set a new password for :name.": "Set a new password for :name.",
+    "Set a new password for this user. They can log in with it immediately.": "Set a new password for this user. They can log in with it immediately.",
+    "Password reset for :name.": "Password reset for :name."
 }

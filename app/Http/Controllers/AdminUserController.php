@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdminUserController extends Controller
@@ -40,5 +41,28 @@ class AdminUserController extends Controller
         $user->markEmailVerifiedCleanly();
 
         return back()->with('status', 'Email verified.');
+    }
+
+    public function showResetPassword(User $user)
+    {
+        Gate::authorize('viewAny', User::class);
+
+        return view('admin.reset-password', compact('user'));
+    }
+
+    public function resetPassword(Request $request, User $user)
+    {
+        Gate::authorize('viewAny', User::class);
+
+        $data = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user->password = $data['password'];
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        return redirect()->route('admin.users.index')
+            ->with('status', __('Password reset for :name.', ['name' => $user->name]));
     }
 }

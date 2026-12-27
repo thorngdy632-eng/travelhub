@@ -32,6 +32,9 @@
                             <span class="glass-pill th-badge {{ $u->role === 'admin' ? '' : 'th-badge-success' }}">{{ $u->roleLabel() }}</span>
                         </td>
                         <td class="text-end text-nowrap">
+                            <a class="th-btn th-btn-sm th-btn-outline" href="{{ route('admin.users.reset-password.form', $u) }}">
+                                <i class="bi bi-key" aria-hidden="true"></i>{{ __('Reset Password') }}
+                            </a>
                             @if (! $u->hasVerifiedEmail())
                                 <form class="d-inline" method="POST" action="{{ route('admin.users.verify-email', $u) }}">
                                     @csrf

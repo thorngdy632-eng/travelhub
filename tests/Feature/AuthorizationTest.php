@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\Place;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -106,6 +107,37 @@ class AuthorizationTest extends TestCase
         $target->refresh();
         $this->assertTrue($target->hasVerifiedEmail());
         $this->assertNull($target->email_verification_code);
+    }
+
+    public function test_admin_can_reset_a_users_password_from_control_panel(): void
+    {
+        $admin = $this->user('admin');
+        $attacker = $this->user();
+        $target = $this->user();
+
+        $this->actingAs($attacker)->get("/admin/users/{$target->id}/reset-password")
+            ->assertForbidden();
+        $this->actingAs($attacker)->post("/admin/users/{$target->id}/reset-password", [
+            'password' => 'NewStrongPass123',
+            'password_confirmation' => 'NewStrongPass123',
+        ])->assertForbidden();
+
+        $this->actingAs($admin)->get("/admin/users/{$target->id}/reset-password")
+            ->assertOk()
+            ->assertSee('Set a new password for')
+            ->assertSee($target->name);
+
+        $this->actingAs($admin)->post("/admin/users/{$target->id}/reset-password", [
+            'password' => 'NewStrongPass123',
+            'password_confirmation' => 'NewStrongPass123',
+        ])->assertRedirect(route('admin.users.index'));
+
+        $this->assertTrue(Hash::check('NewStrongPass123', $target->fresh()->password));
+
+        $this->actingAs($admin)->post("/admin/users/{$target->id}/reset-password", [
+            'password' => 'short',
+            'password_confirmation' => 'different',
+        ])->assertSessionHasErrors('password');
     }
 
     public function test_admin_cannot_delete_or_demote_themselves(): void

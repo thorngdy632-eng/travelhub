@@ -381,5 +381,8 @@
     "Email verified.": "បានផ្ទៀងផ្ទាត់អ៊ីមែល។",
     "Email delivery is unavailable, so your account was verified automatically.": "ការផ្ញើអ៊ីមែលមិនអាចប្រើបាន ដូច្នេះគណនីរបស់អ្នកត្រូវបានផ្ទៀងផ្ទាត់ដោយស្វ័យប្រវត្តិ។",
     "Email delivery is not configured on this server. Contact an administrator or use the server console to reset your password.": "ការផ្ញើអ៊ីមែលមិនត្រូវបានកំណត់នៅលើម៉ាស៊ីនមេនេះទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រង ឬប្រើកុងសូលម៉ាស៊ីនមេដើម្បីកំណត់ពាក្យសម្ងាត់របស់អ្នកឡើងវិញ។",
-    "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.": "យើងមិនអាចផ្ញើអ៊ីមែលកំណត់ពាក្យសម្ងាត់ឡើងវិញបានទេ។ មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេអ៊ីមែលបានទេ សូមពិនិត្យការកំណត់អ៊ីមែល ឬទាក់ទងអ្នកគ្រប់គ្រង។"
+    "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.": "យើងមិនអាចផ្ញើអ៊ីមែលកំណត់ពាក្យសម្ងាត់ឡើងវិញបានទេ។ មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេអ៊ីមែលបានទេ សូមពិនិត្យការកំណត់អ៊ីមែល ឬទាក់ទងអ្នកគ្រប់គ្រង។",
+    "Set a new password for :name.": "កំណត់ពាក្យសម្ងាត់ថ្មីសម្រាប់ :name។",
+    "Set a new password for this user. They can log in with it immediately.": "កំណត់ពាក្យសម្ងាត់ថ្មីសម្រាប់អ្នកប្រើប្រាស់នេះ។ ពួកគេអាចចូលប្រើជាមួយវាបានភ្លាមៗ។",
+    "Password reset for :name.": "បានកំណត់ពាក្យសម្ងាត់ឡើងវិញសម្រាប់ :name។"
 }
