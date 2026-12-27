@@ -8,6 +8,7 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -83,6 +84,18 @@ class PasswordResetTest extends TestCase
         ])->assertSuccessful();
 
         $this->assertTrue(Hash::check('NewStrongPass123', $user->fresh()->password));
+    }
+
+    public function test_forgot_password_shows_error_when_mail_transport_fails(): void
+    {
+        $user = User::factory()->create(['email' => 'reset@example.com']);
+
+        Password::shouldReceive('sendResetLink')
+            ->once()
+            ->andThrow(new \RuntimeException('Network error'));
+
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertSessionHasErrors('email');
     }
 
     public function test_forgot_password_warns_when_mail_delivery_is_unavailable_in_production(): void

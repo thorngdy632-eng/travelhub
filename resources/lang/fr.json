@@ -380,5 +380,6 @@
     "Verify email": "Vérifier l’e-mail",
     "Email verified.": "E-mail vérifié.",
     "Email delivery is unavailable, so your account was verified automatically.": "Le service e-mail est indisponible, votre compte a donc été vérifié automatiquement.",
-    "Email delivery is not configured on this server. Contact an administrator or use the server console to reset your password.": "L’envoi d’e-mails n’est pas configuré sur ce serveur. Contactez un administrateur ou utilisez la console du serveur pour réinitialiser votre mot de passe."
+    "Email delivery is not configured on this server. Contact an administrator or use the server console to reset your password.": "L’envoi d’e-mails n’est pas configuré sur ce serveur. Contactez un administrateur ou utilisez la console du serveur pour réinitialiser votre mot de passe.",
+    "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.": "Impossible d’envoyer l’e-mail de réinitialisation du mot de passe. Le serveur de messagerie est injoignable ; vérifiez les paramètres ou contactez un administrateur."
 }
