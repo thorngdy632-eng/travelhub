@@ -286,8 +286,12 @@ const notificationPill = document.querySelector('[data-notification-pill]');
 const notificationFooter = document.querySelector('[data-notification-footer]');
 const activeChatPeer = document.querySelector('.th-chat-shell[data-peer]')?.dataset.peer || '';
 
+let lastUnreadCount = null;
+
 const renderNotificationSummary = (data) => {
     const unread = Number(data?.unread || 0);
+    const unreadIncreased = lastUnreadCount !== null && unread > lastUnreadCount;
+    lastUnreadCount = unread;
 
     if (notificationBadge) {
         notificationBadge.textContent = unread > 99 ? '99+' : String(unread);
@@ -341,6 +345,10 @@ const renderNotificationSummary = (data) => {
     if (notificationFooter) {
         notificationFooter.hidden = notifications.length === 0;
     }
+
+    if (unreadIncreased && window.location.pathname === '/chat' && !activeChatPeer) {
+        window.location.reload();
+    }
 };
 
 const refreshNotifications = async () => {
@@ -376,5 +384,20 @@ if (currentUserId && window.Echo) {
             return;
         }
         refreshNotifications();
+    });
+}
+
+// Polling fallback for hosting without a running Reverb WebSocket server.
+if (notificationsSummaryUrl) {
+    refreshNotifications();
+    window.setInterval(() => {
+        if (document.visibilityState === 'visible') {
+            refreshNotifications();
+        }
+    }, 8000);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            refreshNotifications();
+        }
     });
 }

@@ -216,6 +216,27 @@ class ChatController extends Controller
         return response()->noContent();
     }
 
+    public function messages(Request $request, User $user)
+    {
+        $me = $request->user()->id;
+        abort_if($user->id === $me, 404);
+        $after = max(0, (int) $request->query('after', 0));
+
+        $messages = Message::query()
+            ->where(function ($q) use ($me, $user) {
+                $q->where(['sender_id' => $me, 'receiver_id' => $user->id])
+                    ->orWhere(fn ($q) => $q->where(['sender_id' => $user->id, 'receiver_id' => $me]));
+            })
+            ->when($after > 0, fn ($q) => $q->where('id', '>', $after))
+            ->latest('id')
+            ->limit(100)
+            ->get()
+            ->reverse()
+            ->values();
+
+        return response()->json($messages);
+    }
+
     private function markRead(User $reader, int $senderId): void
     {
         if (Message::where(['sender_id' => $senderId, 'receiver_id' => $reader->id, 'is_read' => false])->update(['is_read' => true])) {

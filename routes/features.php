@@ -18,6 +18,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('verified')->group(function () {
         Route::get('chat', [ChatController::class, 'index'])->name('chat.index');
         Route::get('chat/users', [ChatController::class, 'users'])->name('chat.users');
+        Route::get('chat/{user}/messages', [ChatController::class, 'messages'])->name('chat.messages');
         Route::get('chat/{user}', [ChatController::class, 'index'])->name('chat.show');
         Route::post('chat/{user}', [ChatController::class, 'store'])->middleware('throttle:60,1')->name('chat.store');
         Route::post('chat/{user}/read', [ChatController::class, 'read'])->name('chat.read');

@@ -152,6 +152,7 @@ const box = document.getElementById('box');
 const statusEl = document.getElementById('chat-status');
 const setStatus = (value) => { if (statusEl) statusEl.textContent = value || ''; };
 const messageStore = new Map();
+let latestMessageId = 0;
 const activePreview = document.querySelector('.th-contact.is-active .th-contact-preview');
 const previewOf = (m) => m.preview || (m.type === 'image' ? text.photo : m.type === 'video' ? text.video : m.type === 'audio' ? text.voiceMessage : (m.message || ''));
 
@@ -182,7 +183,9 @@ function makeActionButton(label, iconClass, handler, danger = false) {
 }
 
 function add(m) { // DOM APIs keep messages from running as HTML
+    if (messageStore.has(m.id) && box.querySelector(`.th-msg[data-message-id="${m.id}"]`)) return;
     messageStore.set(m.id, m);
+    if (Number(m.id) > latestMessageId) latestMessageId = Number(m.id);
     const mine = m.sender_id === me, row = document.createElement('div'), body = document.createElement('div'), meta = document.createElement('small');
     const type = m.type || 'text';
     row.className = 'th-msg' + (mine ? ' is-mine' : '');
@@ -500,6 +503,38 @@ if (window.Echo) {
                 timer = setTimeout(() => el.textContent = '', 1500);
             });
     }
+}
+
+// Polling fallback: works even if Reverb/WebSocket is not running on the server.
+if (peer) {
+    const pollMessages = async () => {
+        if (document.visibilityState !== 'visible') return;
+        try {
+            const res = await fetch(`/chat/${peer}/messages?after=${latestMessageId}`, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            if (!res.ok) return;
+            const incoming = await res.json();
+            if (!Array.isArray(incoming) || !incoming.length) return;
+            let newIncoming = false;
+            incoming.forEach(m => {
+                if (m.sender_id === peer && !messageStore.has(m.id)) newIncoming = true;
+                add(m);
+            });
+            if (newIncoming) {
+                post(`/chat/${peer}/read`).then(() => window.travelHubNotifications?.refresh?.());
+            }
+        } catch (err) {}
+    };
+    window.setInterval(pollMessages, 3000);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            pollMessages();
+            window.travelHubNotifications?.refresh?.();
+        }
+    });
+    pollMessages();
 }
 
 if (peer) {

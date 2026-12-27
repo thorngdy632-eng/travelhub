@@ -359,6 +359,59 @@ class ChatTest extends TestCase
         Event::assertDispatched(MessageDeleted::class);
     }
 
+    public function test_chat_messages_polling_endpoint_returns_only_new_messages_for_participants(): void
+    {
+        $alice = User::factory()->create();
+        $bob = User::factory()->create();
+        $carol = User::factory()->create();
+
+        $first = Message::create([
+            'sender_id' => $alice->id,
+            'receiver_id' => $bob->id,
+            'message' => 'First message',
+        ]);
+        $second = Message::create([
+            'sender_id' => $bob->id,
+            'receiver_id' => $alice->id,
+            'message' => 'Second message',
+        ]);
+        Message::create([
+            'sender_id' => $carol->id,
+            'receiver_id' => $bob->id,
+            'message' => 'Unrelated message',
+        ]);
+        Message::create([
+            'sender_id' => $alice->id,
+            'receiver_id' => $carol->id,
+            'message' => 'Alice and Carol only',
+        ]);
+
+        $this->actingAs($bob)->getJson("/chat/{$alice->id}/messages")
+            ->assertOk()
+            ->assertJsonCount(2)
+            ->assertJsonPath('0.message', 'First message')
+            ->assertJsonPath('1.message', 'Second message');
+
+        $third = Message::create([
+            'sender_id' => $alice->id,
+            'receiver_id' => $bob->id,
+            'message' => 'Third message',
+        ]);
+
+        $this->actingAs($bob)->getJson("/chat/{$alice->id}/messages?after={$second->id}")
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.id', $third->id)
+            ->assertJsonPath('0.message', 'Third message');
+
+        $this->actingAs($bob)->getJson("/chat/{$carol->id}/messages")
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.message', 'Unrelated message');
+
+        $this->actingAs($bob)->getJson("/chat/{$bob->id}/messages")->assertNotFound();
+    }
+
     public function test_admin_can_edit_and_delete_messages_belonging_to_other_users(): void
     {
         Event::fake([MessageSent::class, MessageRead::class, MessageUpdated::class, MessageDeleted::class]);
