@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Message;
+use App\Models\Place;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -15,6 +18,21 @@ class AdminUserController extends Controller
         Gate::authorize('viewAny', User::class);
 
         return view('admin.users', ['users' => User::orderBy('name')->paginate(20)]);
+    }
+
+    public function show(User $user)
+    {
+        Gate::authorize('viewAny', User::class);
+
+        $stats = [
+            'places' => Place::where('user_id', $user->id)->count(),
+            'messages_sent' => Message::where('sender_id', $user->id)->count(),
+            'favorites' => DB::table('favorites')->where('user_id', $user->id)->count(),
+        ];
+
+        $recentPlaces = Place::where('user_id', $user->id)->latest()->limit(5)->get();
+
+        return view('admin.user-show', compact('user', 'stats', 'recentPlaces'));
     }
 
     public function update(Request $request, User $user)

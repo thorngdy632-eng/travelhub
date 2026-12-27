@@ -22,16 +22,19 @@
                 @forelse ($users as $u)
                     <tr>
                         <td>
-                            <div class="th-user-cell">
+                            <a class="th-user-cell th-user-link" href="{{ route('admin.users.show', $u) }}">
                                 <span class="th-user-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
                                 <strong>{{ $u->name }}</strong>
-                            </div>
+                            </a>
                         </td>
                         <td>{{ $u->email }}</td>
                         <td>
                             <span class="glass-pill th-badge {{ $u->role === 'admin' ? '' : 'th-badge-success' }}">{{ $u->roleLabel() }}</span>
                         </td>
                         <td class="text-end text-nowrap">
+                            <a class="th-btn th-btn-sm th-btn-outline" href="{{ route('admin.users.show', $u) }}">
+                                <i class="bi bi-person" aria-hidden="true"></i>{{ __('Profile') }}
+                            </a>
                             <a class="th-btn th-btn-sm th-btn-outline" href="{{ route('admin.users.reset-password.form', $u) }}">
                                 <i class="bi bi-key" aria-hidden="true"></i>{{ __('Reset Password') }}
                             </a>

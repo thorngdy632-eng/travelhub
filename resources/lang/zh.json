@@ -384,5 +384,19 @@
     "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.": "无法发送密码重置邮件。无法连接到邮件服务器，请检查邮件设置或联系管理员。",
     "Set a new password for :name.": "为 :name 设置新密码。",
     "Set a new password for this user. They can log in with it immediately.": "为此用户设置新密码。他们可以立即使用该密码登录。",
-    "Password reset for :name.": "已重置 :name 的密码。"
+    "Password reset for :name.": "已重置 :name 的密码。",
+    "User profile": "用户资料",
+    "View account details and manage this user.": "查看账户详情并管理此用户。",
+    "Email verified": "邮箱已验证",
+    "Not verified": "未验证",
+    "Places shared": "分享的地点",
+    "Messages sent": "已发送的消息",
+    "Favorites": "收藏",
+    "Account details": "账户详情",
+    "Joined": "注册时间",
+    "Verification": "验证",
+    "Location": "位置",
+    "No location shared.": "未分享位置。",
+    "Recent places": "最近的地点",
+    "No places shared yet.": "尚未分享任何地点。"
 }

@@ -384,5 +384,19 @@
     "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.": "យើងមិនអាចផ្ញើអ៊ីមែលកំណត់ពាក្យសម្ងាត់ឡើងវិញបានទេ។ មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេអ៊ីមែលបានទេ សូមពិនិត្យការកំណត់អ៊ីមែល ឬទាក់ទងអ្នកគ្រប់គ្រង។",
     "Set a new password for :name.": "កំណត់ពាក្យសម្ងាត់ថ្មីសម្រាប់ :name។",
     "Set a new password for this user. They can log in with it immediately.": "កំណត់ពាក្យសម្ងាត់ថ្មីសម្រាប់អ្នកប្រើប្រាស់នេះ។ ពួកគេអាចចូលប្រើជាមួយវាបានភ្លាមៗ។",
-    "Password reset for :name.": "បានកំណត់ពាក្យសម្ងាត់ឡើងវិញសម្រាប់ :name។"
+    "Password reset for :name.": "បានកំណត់ពាក្យសម្ងាត់ឡើងវិញសម្រាប់ :name។",
+    "User profile": "ប្រវត្តិអ្នកប្រើប្រាស់",
+    "View account details and manage this user.": "មើលព័ត៌មានលម្អិតគណនី និងគ្រប់គ្រងអ្នកប្រើប្រាស់នេះ។",
+    "Email verified": "អ៊ីមែលបានផ្ទៀងផ្ទាត់",
+    "Not verified": "មិនបានផ្ទៀងផ្ទាត់",
+    "Places shared": "ទីតាំងដែលបានចែករំលែក",
+    "Messages sent": "សារដែលបានផ្ញើ",
+    "Favorites": "ចំណព្វ",
+    "Account details": "ព័ត៌មានលម្អិតគណនី",
+    "Joined": "បានចូលរួម",
+    "Verification": "ការផ្ទៀងផ្ទាត់",
+    "Location": "ទីតាំង",
+    "No location shared.": "មិនមានទីតាំងត្រូវបានចែករំលែកទេ។",
+    "Recent places": "ទីតាំងថ្មីៗ",
+    "No places shared yet.": "មិនទាន់មានទីតាំងត្រូវបានចែករំលែកនៅឡើយទេ។"
 }

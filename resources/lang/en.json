@@ -384,5 +384,19 @@
     "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.": "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.",
     "Set a new password for :name.": "Set a new password for :name.",
     "Set a new password for this user. They can log in with it immediately.": "Set a new password for this user. They can log in with it immediately.",
-    "Password reset for :name.": "Password reset for :name."
+    "Password reset for :name.": "Password reset for :name.",
+    "User profile": "User profile",
+    "View account details and manage this user.": "View account details and manage this user.",
+    "Email verified": "Email verified",
+    "Not verified": "Not verified",
+    "Places shared": "Places shared",
+    "Messages sent": "Messages sent",
+    "Favorites": "Favorites",
+    "Account details": "Account details",
+    "Joined": "Joined",
+    "Verification": "Verification",
+    "Location": "Location",
+    "No location shared.": "No location shared.",
+    "Recent places": "Recent places",
+    "No places shared yet.": "No places shared yet."
 }

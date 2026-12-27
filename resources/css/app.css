@@ -1182,6 +1182,8 @@ body.th-body-chat .th-chat-panel { min-height: 0; }
 .th-admin-stat-meta { white-space: normal; overflow: visible; line-height: 1.45; }
 .th-message-preview { display: inline-block; max-width: 340px; overflow-wrap: anywhere; }
 .th-user-cell { display: flex; align-items: center; gap: 10px; }
+.th-user-link { color: inherit; text-decoration: none; }
+.th-user-link:hover strong { color: var(--th-primary); text-decoration: underline; }
 .th-user-avatar { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(140deg, var(--th-primary-100), var(--th-accent-50)); color: var(--th-primary-700); display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 700; flex-shrink: 0; text-transform: uppercase; }
 .th-user-cell strong { display: block; font-size: 0.87rem; font-weight: 600; line-height: 1.3; }
 .th-user-cell small { display: block; font-size: 0.74rem; color: var(--th-muted); }

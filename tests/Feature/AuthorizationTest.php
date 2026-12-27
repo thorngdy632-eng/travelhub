@@ -140,6 +140,45 @@ class AuthorizationTest extends TestCase
         ])->assertSessionHasErrors('password');
     }
 
+    public function test_admin_can_view_a_users_profile_from_the_users_list(): void
+    {
+        $admin = $this->user('admin');
+        $attacker = $this->user();
+        $target = $this->user('local');
+        $other = $this->user();
+
+        Place::create([
+            'user_id' => $target->id,
+            'type' => 'attraction',
+            'name' => 'Target Shared Place',
+            'province' => 'Phnom Penh',
+            'description' => 'A place shared by the target user.',
+        ]);
+        Message::create([
+            'sender_id' => $target->id,
+            'receiver_id' => $other->id,
+            'message' => 'Hello from the target user',
+        ]);
+
+        $this->actingAs($attacker)->get("/admin/users/{$target->id}")->assertForbidden();
+
+        $this->actingAs($admin)->get('/admin/users')
+            ->assertOk()
+            ->assertSee(route('admin.users.show', $target), false)
+            ->assertSee('Profile');
+
+        $this->actingAs($admin)->get("/admin/users/{$target->id}")
+            ->assertOk()
+            ->assertSee('User profile')
+            ->assertSee($target->name)
+            ->assertSee($target->email)
+            ->assertSee('Places shared')
+            ->assertSee('Messages sent')
+            ->assertSee('Recent places')
+            ->assertSee('Target Shared Place')
+            ->assertSee(route('admin.users.reset-password.form', $target), false);
+    }
+
     public function test_admin_cannot_delete_or_demote_themselves(): void
     {
         $admin = $this->user('admin');
