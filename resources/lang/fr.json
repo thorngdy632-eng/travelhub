@@ -384,5 +384,8 @@
     "We could not send the password reset email. The mail server could not be reached; check mail settings or contact an administrator.": "Impossible d’envoyer l’e-mail de réinitialisation du mot de passe. Le serveur de messagerie est injoignable ; vérifiez les paramètres ou contactez un administrateur.",
     "Set a new password for :name.": "Définir un nouveau mot de passe pour :name.",
     "Set a new password for this user. They can log in with it immediately.": "Définissez un nouveau mot de passe pour cet utilisateur. Il pourra se connecter immédiatement avec.",
-    "Password reset for :name.": "Mot de passe réinitialisé pour :name."
+    "Password reset for :name.": "Mot de passe réinitialisé pour :name.",
+    "Local direct reset is enabled. Enter your email and new password — no email is required.": "La réinitialisation directe locale est activée. Saisissez votre e-mail et votre nouveau mot de passe — aucun e-mail n’est requis.",
+    "We could not find a user with that email address.": "Aucun utilisateur trouvé avec cette adresse e-mail.",
+    "Password reset. You can log in with your new password.": "Mot de passe réinitialisé. Vous pouvez vous connecter avec votre nouveau mot de passe."
 }

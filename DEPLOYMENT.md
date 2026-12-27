@@ -434,7 +434,7 @@ docker compose exec app php artisan travelhub:reset-password you@example.com --p
 
 Admins can also reset any user's password directly from the website: **Admin → Users → Reset Password** (no email required). Logged-in users can change their own password at **Profile → Update Password** using their current password.
 
-When production mail is not configured (`MAIL_MAILER=log` or placeholder SMTP), **Forgot Password?** now shows a clear "Email delivery is not configured" warning and refuses to claim an email was sent until SMTP is fixed.
+**Local/demo direct password reset:** when `APP_ENV=local` (or `ALLOW_DIRECT_PASSWORD_RESET=true`), `/forgot-password` shows a direct form (email + new password + confirmation) and resets without sending email. It defaults to **false in production**; do not enable it on a public site because anyone who knows an email could change that password.
 
 ### Gmail App Password (fixes SMTP 535 BadCredentials)
 

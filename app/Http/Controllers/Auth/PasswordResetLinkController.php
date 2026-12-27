@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -17,7 +18,37 @@ class PasswordResetLinkController extends Controller
      */
     public function create(): View
     {
-        return view('auth.forgot-password');
+        return view('auth.forgot-password', [
+            'directReset' => (bool) config('travel.allow_direct_password_reset'),
+        ]);
+    }
+
+    /**
+     * Local/demo-only direct reset: email + new password, no email required.
+     */
+    public function directReset(Request $request): RedirectResponse
+    {
+        abort_unless((bool) config('travel.allow_direct_password_reset'), 404);
+
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = User::where('email', strtolower(trim($data['email'])))->first();
+
+        if (! $user) {
+            throw ValidationException::withMessages([
+                'email' => __('We could not find a user with that email address.'),
+            ]);
+        }
+
+        $user->password = $data['password'];
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        return redirect()->route('login')
+            ->with('status', __('Password reset. You can log in with your new password.'));
     }
 
     /**

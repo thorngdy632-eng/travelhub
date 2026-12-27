@@ -98,6 +98,58 @@ class PasswordResetTest extends TestCase
             ->assertSessionHasErrors('email');
     }
 
+    public function test_local_direct_password_reset_updates_password_without_sending_email(): void
+    {
+        Notification::fake();
+        config(['travel.allow_direct_password_reset' => true]);
+
+        $user = User::factory()->create([
+            'email' => 'direct@example.com',
+            'password' => 'OldPassword123',
+        ]);
+
+        $this->get('/forgot-password')
+            ->assertOk()
+            ->assertSee('Local direct reset is enabled');
+
+        $this->post('/forgot-password/direct', [
+            'email' => 'direct@example.com',
+            'password' => 'NewStrongPass123',
+            'password_confirmation' => 'NewStrongPass123',
+        ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status', 'Password reset. You can log in with your new password.');
+
+        $this->assertTrue(Hash::check('NewStrongPass123', $user->fresh()->password));
+        Notification::assertNothingSent();
+    }
+
+    public function test_direct_password_reset_is_disabled_when_configuration_is_off(): void
+    {
+        config(['travel.allow_direct_password_reset' => false]);
+
+        $this->get('/forgot-password')
+            ->assertOk()
+            ->assertDontSee('Local direct reset is enabled');
+
+        $this->post('/forgot-password/direct', [
+            'email' => 'direct@example.com',
+            'password' => 'NewStrongPass123',
+            'password_confirmation' => 'NewStrongPass123',
+        ])->assertNotFound();
+    }
+
+    public function test_direct_password_reset_rejects_unknown_email(): void
+    {
+        config(['travel.allow_direct_password_reset' => true]);
+
+        $this->post('/forgot-password/direct', [
+            'email' => 'missing@example.com',
+            'password' => 'NewStrongPass123',
+            'password_confirmation' => 'NewStrongPass123',
+        ])->assertSessionHasErrors('email');
+    }
+
     public function test_forgot_password_warns_when_mail_delivery_is_unavailable_in_production(): void
     {
         Notification::fake();
