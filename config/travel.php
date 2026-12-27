@@ -83,9 +83,4 @@ return [
     // AUTO_VERIFY_ON_MAIL_FAILURE=false to require email strictly.
     'auto_verify_on_mail_failure' => env('APP_ENV', 'production') !== 'testing'
         && filter_var(env('AUTO_VERIFY_ON_MAIL_FAILURE', env('APP_ENV', 'production') === 'production'), FILTER_VALIDATE_BOOL),
-    // Local demo convenience: /forgot-password shows a direct reset form with
-    // no email. Enabled only when APP_ENV=local unless explicitly overridden;
-    // keep disabled on a public production site.
-    'allow_direct_password_reset' => env('APP_ENV', 'production') !== 'testing'
-        && filter_var(env('ALLOW_DIRECT_PASSWORD_RESET', env('APP_ENV', 'production') === 'local'), FILTER_VALIDATE_BOOL),
 ];
